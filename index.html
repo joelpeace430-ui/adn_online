@@ -7564,7 +7564,7 @@ var ENH=function(m){
   if(!v){er.textContent='Enter the password.';return}
   var hh=window.__sha256?window.__sha256(v.toLowerCase().replace(/[^a-z0-9]/g,'')):'';
   if(OKH.indexOf(hh)<0){var n=v.length;pw.value='';er.textContent='Wrong password ('+n+' characters typed, expected the 8 letters and digits of 21Savage).';return}
-  m.remove();sess={role:'a',id:'dev-21savage',dvr:true,name:'21Savage'};ls.set('hx_sess',sess);isT=false;asStu=false;S={v:'admin'};draw();window.scrollTo(0,0)};
+  m.remove();sess={role:'t',id:'_dev',dev:true};ls.set('hx_sess',sess);isT=true;asStu=false;S={v:'dev'};draw();window.scrollTo(0,0)};
  m.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('#devgo'))go(ev)},true);
  m.addEventListener('keydown',function(ev){if(ev.key=='Enter'&&ev.target===pw)go(ev)},true)};
 new MutationObserver(function(){ENH(document.getElementById('devmd'))}).observe(document.body,{childList:true});
