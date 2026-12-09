@@ -4646,6 +4646,13 @@ ${q.k.map((p,j)=>`<div class="opt rm-pt ${pts[j]?'ok':'no'}" role="button" tabin
  function leave(){if(ed&&ed.dirty&&!confirm('Discard your re-marking changes?'))return false;ed=null;return true}
  const ofExam=ex=>results.filter(x=>x.exam==ex).sort((a,b)=>b.score-a.score||a.ts-b.ts);
  const find=k=>results.find(r=>resK(r)==k);
+ /* manual mark strip for questions that have no mark points (multiple choice, fill-in-the-blank, number answers) */
+ const mstrip=(q,i)=>{const m=qMax(q),v=ed.vals[i],b=ed.base[i],stp=m<=5?0.5:Math.max(1,Math.ceil(m/10)),ch=[];
+  for(let n=0;n<=m+1e-9;n+=stp)ch.push(q5(n));if(ch[ch.length-1]!==m)ch.push(m);
+  const st=v>=m?'ok':v<=0?'no':'part',tx=st=='ok'?'\u2713 Correct, full marks':st=='no'?'\u2717 Wrong, no marks':'\u25d0 Part marks';
+  return`<div class="rm2 ${st}${v!==b?' chg':''}" data-q="${i}"><div class="rm2-top"><span class="rm2-lab">Mark</span><span class="rm2-state">${tx}</span><span class="rm2-sc"><input type="number" class="rm-in" data-rmi="${i}" readonly tabindex="-1" min="0" max="${m}" step="0.5" value="${fmt(v)}" aria-label="Mark for question ${i+1}"><i>/ ${fmt(m)}</i></span></div>
+<div class="rm2-main"><button type="button" class="rm2-btn ok${st=='ok'?' on':''}" data-rmset="${i}:${m}"><b>\u2713</b>Correct</button><button type="button" class="rm2-btn no${st=='no'?' on':''}" data-rmset="${i}:0"><b>\u2717</b>Wrong</button></div>
+<div class="rm2-part"><small>Part marks</small>${ch.map(n=>`<button type="button" class="rm2-chip${n===q5(v)?' on':''}" data-rmset="${i}:${n}">${fmt(n)}</button>`).join('')}${v!==b?`<button type="button" class="rm2-auto" data-rmset="${i}:${b}">\u21ba Back to auto (${fmt(b)})</button>`:''}</div></div>`};
  function body(x){
   const e=exams.find(a=>a.id==x.exam);if(!e)return'<p class="mu">This exam no longer exists.</p>';
   let mm;try{mm=(window.__aim&&window.__aim.merge)?window.__aim.merge(e,x.ans,x.aim||null,x.tm,x.tp):e.qs.map((q,i)=>mark(q,(x.ans||[])[i]))}catch(err){mm=e.qs.map((q,i)=>mark(q,(x.ans||[])[i]))}
@@ -4654,7 +4661,7 @@ ${q.k.map((p,j)=>`<div class="opt rm-pt ${pts[j]?'ok':'no'}" role="button" tabin
   const qs=e.qs.map((q,i)=>{
    const a=(x.ans||[])[i];let inner;
    if(q.k){inner=editing?wedit(q,mm[i],a==null?'':String(a),i):wrev(q,mm[i],a==null?'':String(a))}
-   else{const shown=(typeof a=='number'&&Array.isArray(q.o))?q.o[a]:a;inner=`<div class="mu" style="margin:0 0 6px">Student's answer</div><div class="opt" style="white-space:pre-wrap;height:auto">${esc(shown==null||shown===''||shown<0?'No answer':String(shown))}</div><p style="margin:10px 0 0"><b>${(x.mm||[])[i]==null?'?':x.mm[i]} mark${(x.mm||[])[i]==1?'':'s'}</b></p>`}
+   else{const shown=(typeof a=='number'&&Array.isArray(q.o))?q.o[a]:a;inner=`<div class="mu" style="margin:0 0 6px">Student's answer</div><div class="opt" style="white-space:pre-wrap;height:auto">${esc(shown==null||shown===''||shown<0?'No answer':String(shown))}</div><p style="margin:10px 0 0"><b>${(x.mm||[])[i]==null?'?':x.mm[i]} mark${(x.mm||[])[i]==1?'':'s'}</b></p>${editing?mstrip(q,i):''}`}
    return`<div class="card" style="margin:0 0 14px;padding:18px"><div class="kick" style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--acc)">Question ${i+1}</div>${psg(q,i,e)}<div style="font-weight:700;margin:4px 0 12px;white-space:pre-wrap">${esc(q.q)}</div>${window.__mx?__mx.qimgs(q):''}${inner}${window.__mx?__mx.workView(x.att&&x.att[i],false,true):''}</div>`}).join('');
   const idx=list.findIndex(r=>resK(r)==resK(x));
   return`<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div style="flex:1;min-width:200px"><div class="mu" style="font-size:12px">${esc(e.title)}</div><h2 style="margin:2px 0 4px;font-size:24px">${esc(x.name)}</h2><div><b id="mk-sc" style="font-size:20px">${editing?fmt(total()):x.score}/${x.total}</b> <span class="mu">· <span id="mk-pc">${editing?(x.total?Math.round(total()/x.total*100):0):pct}</span>%${x.hold?' · provisional':''} · submitted ${new Date(x.ts).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div></div>
@@ -4720,6 +4727,36 @@ ${q.k.map((p,j)=>`<div class="opt rm-pt ${pts[j]?'ok':'no'}" role="button" tabin
 })();
 </script>
 
+<style id="remark-ui2">
+#mkpaper .rm2{margin:14px 0 2px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--sf);transition:background .25s,border-color .25s}
+#mkpaper .rm2.ok{background:color-mix(in srgb,#1f9d55 9%,var(--sf));border-color:color-mix(in srgb,#1f9d55 55%,var(--line))}
+#mkpaper .rm2.no{background:color-mix(in srgb,#d23b2c 8%,var(--sf));border-color:color-mix(in srgb,#d23b2c 55%,var(--line))}
+#mkpaper .rm2.part{background:color-mix(in srgb,#d98a00 10%,var(--sf));border-color:color-mix(in srgb,#d98a00 55%,var(--line))}
+#mkpaper .rm2-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#mkpaper .rm2-lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--acc)}
+#mkpaper .rm2-state{font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--sf2,rgba(120,130,150,.14))}
+#mkpaper .rm2.ok .rm2-state{background:#1f9d55;color:#fff}#mkpaper .rm2.no .rm2-state{background:#d23b2c;color:#fff}#mkpaper .rm2.part .rm2-state{background:#d98a00;color:#fff}
+#mkpaper .rm2-sc{margin-left:auto;display:flex;align-items:baseline;gap:4px}
+#mkpaper .rm2-sc .rm-in{width:62px;height:40px;border:0;background:transparent;font-size:26px;font-weight:800;padding:0;text-align:right;box-shadow:none}
+#mkpaper .rm2-sc i{font-style:normal;font-size:14px;color:var(--mut)}
+#mkpaper .rm2-main{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#mkpaper .rm2-btn{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 12px;border-radius:16px;border:2px solid var(--line);background:var(--sf);color:var(--ink);font:700 16px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .2s,border-color .2s,color .2s}
+#mkpaper .rm2-btn b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:16px;line-height:1}
+#mkpaper .rm2-btn.ok b{background:color-mix(in srgb,#1f9d55 18%,transparent);color:#1f9d55}#mkpaper .rm2-btn.no b{background:color-mix(in srgb,#d23b2c 16%,transparent);color:#d23b2c}
+#mkpaper .rm2-btn.ok:hover{border-color:#1f9d55}#mkpaper .rm2-btn.no:hover{border-color:#d23b2c}
+#mkpaper .rm2-btn:active{transform:scale(.96)}
+#mkpaper .rm2-btn.ok.on{background:#1f9d55;border-color:#1f9d55;color:#fff;animation:rm2pop .3s ease}#mkpaper .rm2-btn.no.on{background:#d23b2c;border-color:#d23b2c;color:#fff;animation:rm2pop .3s ease}
+#mkpaper .rm2-btn.on b{background:rgba(255,255,255,.25);color:#fff}
+#mkpaper .rm2-part{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#mkpaper .rm2-part small{font-size:12px;color:var(--mut);font-weight:700;margin-right:4px}
+#mkpaper .rm2-chip{min-width:44px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font:700 14px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .2s}
+#mkpaper .rm2-chip:hover{border-color:var(--acc)}#mkpaper .rm2-chip:active{transform:scale(.92)}
+#mkpaper .rm2-chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc,#fff)}
+#mkpaper .rm2-auto{margin-left:auto;height:36px;padding:0 14px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--mut);font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer}
+#mkpaper .rm2-auto:hover{color:var(--ink);border-color:var(--acc)}
+@keyframes rm2pop{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media(max-width:520px){#mkpaper .rm2-main{grid-template-columns:1fr 1fr}#mkpaper .rm2-auto{margin-left:0}}
+</style>
 <style id="lang-ui">
 #symbar .st .fm{margin-left:auto;background:var(--acc)!important;color:var(--onacc,#fff)!important;border-color:var(--acc)!important}
 textarea,input[type=text],input:not([type]),.card.q p,.opt span{unicode-bidi:plaintext;text-align:start}
