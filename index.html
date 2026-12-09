@@ -858,7 +858,7 @@ const tch=()=>teachers.find(x=>sess&&x.id==sess.id)||(sess&&sess.pending?rawT.fi
 const isDevC=()=>!!sess&&!!sess.dev&&sess.id=='_dev';
 const mine=()=>{if(!sess)return[];const n=x=>String(x||'').trim().toLowerCase(),t=sess.role=='t'?tch():null,subs=t?[t.subject].concat(t.more||[]).map(n).filter(Boolean):[];return exams.filter(e=>e.tid==sess.id||(sess.role=='t'&&(e.demo===true||subs.includes(n(e.subject)))))};
 function cur(){if(!sess)return null;if(sess.role=='t')return asStu?((sess.vs&&students.find(x=>x.id==sess.vs))||{id:'_prev',name:'Preview student',subjects:[tch().subject]}):null;return students.find(x=>x.id==sess.id)||(sess.pending?rawS.find(x=>x.id==sess.id):null)||null}
-const myExams=()=>{const m=cur();return m?exams.filter(e=>e.demo===true||(m.subjects||[]).includes(e.subject)):[]};
+const myExams=()=>{const m=cur();return m?exams.filter(e=>e.demo===true||((m.subjects||[]).includes(e.subject)&&(!e.cls||!m.cls||m.cls==e.cls))):[]};
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let demo=false;
 let rawS=[],rawT=[];const isOk=x=>!x.approval||x.approval=='ok';
@@ -4638,11 +4638,13 @@ html[data-theme="dark"] .card.auth .kick{color:#8db6ff;letter-spacing:.14em}
  const clampQ=(q,v)=>Math.max(0,Math.min(qMax(q),q5(isNaN(+v)?0:+v)));
  const total=()=>ed?ed.vals.reduce((a,b)=>a+b,0):0;
  const tk=y=>(y&&y.h||[]).map((v,j)=>!!(v||(y.ai&&y.ai.includes(j))));
+ const mstrip=(q,i)=>{const m=qMax(q),v=ed.vals[i],b=ed.base[i],full=v>=m&&m>0,zero=v===0,ca=(Array.isArray(q.o)&&q.c!=null&&q.o[q.c]!=null)?q.o[q.c]:null;
+  return`${ca!=null?`<div class="note" style="margin:10px 0 0"><b>Correct answer:</b> ${esc(String(ca))}</div>`:''}<div class="mm-row${v!==b?' chg':''}" data-q="${i}"><div class="mm-l"><b>Your mark</b><span>${v!==b?'Auto gave '+fmt(b):'Auto-marked'}</span></div><div class="mm-b"><button type="button" class="mm-no${zero?' on':''}" data-rmset="${i}:0"><i>\u2717</i> Wrong<small>0</small></button>${m>1?`<button type="button" class="mm-half${(!zero&&!full)?' on':''}" data-rmd="${i}:-0.5" title="Take off half a mark">\u2212\u00bd</button><button type="button" class="mm-half" data-rmd="${i}:0.5" title="Add half a mark">+\u00bd</button>`:''}<button type="button" class="mm-ok${full?' on':''}" data-rmset="${i}:${m}"><i>\u2713</i> Correct<small>${fmt(m)}</small></button></div><div class="mm-v"><input type="number" class="rm-in" data-rmi="${i}" readonly tabindex="-1" value="${fmt(v)}" aria-label="Mark for question ${i+1}"><span class="rm-of">/ ${m}</span></div></div>`};
  const wedit=(q,r,a,i)=>{const m=qMax(q),v=ed.vals[i],b=ed.base[i],pts=ed.pts[i];
   return`<div class="mu" style="margin:0 0 6px">Student's answer</div><div class="opt" style="white-space:pre-wrap;height:auto">${esc(a)||'No answer'}</div>
 <div class="rm-strip${v!==b?' chg':''}" data-q="${i}"><div class="rm-sl"><b>Mark</b><span class="rm-bd">${v!==b?'AI gave '+fmt(b):'AI mark'}</span></div><div class="rm-st"><input type="number" class="rm-in" data-rmi="${i}" readonly tabindex="-1" min="0" max="${m}" step="0.5" inputmode="decimal" value="${fmt(v)}" aria-label="Mark for question ${i+1}"><span class="rm-of">/ ${m}</span></div><span class="rm-q"><button type="button" data-rmset="${i}:0">0</button><button type="button" data-rmset="${i}:${m}">Full</button><button type="button" data-rmset="${i}:${b}">AI</button></span></div>
 ${q.k.map((p,j)=>`<div class="opt rm-pt ${pts[j]?'ok':'no'}" role="button" tabindex="0" aria-pressed="${pts[j]?'true':'false'}" data-rmp="${i}:${j}" style="height:auto;margin-top:6px"><i>${pts[j]?'\u2713':'\u2717'}</i><span><b>${p.m} mk</b> \u00b7 ${esc(p.x)}</span></div>`).join('')}${(r.x||[]).map(p=>`<div class="opt ok" style="height:auto;margin-top:6px"><i>\u2713</i><span><b>${p.m} mk</b> \u00b7 ${esc(p.p)} <span class="mu">(added by AI, not in the marking scheme)</span></span></div>`).join('')}<div class="note" style="margin-top:8px"><b>Model answer:</b> ${esc(q.mo)}</div>`};
- const bar=x=>`<div class="rm-bar"><div class="rm-t"><b>Re-marking</b><span>New total <b id="rm-tot">${fmt(total())}/${x.total} (${x.total?Math.round(total()/x.total*100):0}%)</b></span><small>Tick each mark point the student earned. The mark adds up by itself.</small></div><div class="rm-a"><button type="button" class="sm" data-rmall>Reset all to AI</button><button type="button" class="sm" data-rmc>Cancel</button><button type="button" class="sm rm-save" data-rms>Save marks</button></div></div>`;
+ const bar=x=>`<div class="rm-bar"><div class="rm-t"><b>Re-marking</b><span>New total <b id="rm-tot">${fmt(total())}/${x.total} (${x.total?Math.round(total()/x.total*100):0}%)</b></span><small>Tap Correct or Wrong on each question (written answers: tick the mark points). The total adds up by itself.</small></div><div class="rm-a"><button type="button" class="sm" data-rmall>Reset all to AI</button><button type="button" class="sm" data-rmc>Cancel</button><button type="button" class="sm rm-save" data-rms>Save marks</button></div></div>`;
  function leave(){if(ed&&ed.dirty&&!confirm('Discard your re-marking changes?'))return false;ed=null;return true}
  const ofExam=ex=>results.filter(x=>x.exam==ex).sort((a,b)=>b.score-a.score||a.ts-b.ts);
  const find=k=>results.find(r=>resK(r)==k);
@@ -4654,12 +4656,12 @@ ${q.k.map((p,j)=>`<div class="opt rm-pt ${pts[j]?'ok':'no'}" role="button" tabin
   const qs=e.qs.map((q,i)=>{
    const a=(x.ans||[])[i];let inner;
    if(q.k){inner=editing?wedit(q,mm[i],a==null?'':String(a),i):wrev(q,mm[i],a==null?'':String(a))}
-   else{const shown=(typeof a=='number'&&Array.isArray(q.o))?q.o[a]:a;inner=`<div class="mu" style="margin:0 0 6px">Student's answer</div><div class="opt" style="white-space:pre-wrap;height:auto">${esc(shown==null||shown===''||shown<0?'No answer':String(shown))}</div><p style="margin:10px 0 0"><b>${(x.mm||[])[i]==null?'?':x.mm[i]} mark${(x.mm||[])[i]==1?'':'s'}</b></p>`}
+   else{const shown=(typeof a=='number'&&Array.isArray(q.o))?q.o[a]:a;inner=`<div class="mu" style="margin:0 0 6px">Student's answer</div><div class="opt" style="white-space:pre-wrap;height:auto">${esc(shown==null||shown===''||shown<0?'No answer':String(shown))}</div>${editing?mstrip(q,i):`<p style="margin:10px 0 0"><b>${(x.mm||[])[i]==null?'?':x.mm[i]} mark${(x.mm||[])[i]==1?'':'s'}</b></p>`}`}
    return`<div class="card" style="margin:0 0 14px;padding:18px"><div class="kick" style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--acc)">Question ${i+1}</div>${psg(q,i,e)}<div style="font-weight:700;margin:4px 0 12px;white-space:pre-wrap">${esc(q.q)}</div>${window.__mx?__mx.qimgs(q):''}${inner}${window.__mx?__mx.workView(x.att&&x.att[i],false,true):''}</div>`}).join('');
   const idx=list.findIndex(r=>resK(r)==resK(x));
   return`<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div style="flex:1;min-width:200px"><div class="mu" style="font-size:12px">${esc(e.title)}</div><h2 style="margin:2px 0 4px;font-size:24px">${esc(x.name)}</h2><div><b id="mk-sc" style="font-size:20px">${editing?fmt(total()):x.score}/${x.total}</b> <span class="mu">· <span id="mk-pc">${editing?(x.total?Math.round(total()/x.total*100):0):pct}</span>%${x.hold?' · provisional':''} · submitted ${new Date(x.ts).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div></div>
    <div style="display:flex;gap:8px;align-items:center"><button type="button" class="sm" data-mkpn="-1" ${idx<=0?'disabled':''}>← Previous</button><span class="mu" style="font-size:12px">${idx+1} / ${list.length}</span><button type="button" class="sm" data-mkpn="1" ${idx>=list.length-1?'disabled':''}>Next →</button><button type="button" class="sm" data-mkpx aria-label="Close">✕</button></div></div>
-   ${editing?bar(x):`<div class="mk-actions"><button type="button" class="sm" data-snd="${esc(resK(x))}">Send to student</button>${isTch()?'<button type="button" class="sm" data-rmk>Re-mark paper</button>':''}<span class="mk-st">${window.__aim?window.__aim.status(e,x):''}</span></div>`}<div class="${editing?'mk-edit':''}">${qs}</div>`}
+   ${editing?bar(x):`<div class="mk-actions"><button type="button" class="sm" data-snd="${esc(resK(x))}">Send to student</button>${isTch()?'<button type="button" class="sm" data-rmk>✎ Mark manually</button>':''}<span class="mk-st">${window.__aim?window.__aim.status(e,x):''}</span></div>`}<div class="${editing?'mk-edit':''}">${qs||'<div class="card" style="padding:18px"><b>No questions found in this exam.</b><p class="mu">The exam may have been edited or removed after this student sat it.</p></div>'}</div>`}
  function paint(keepScroll){
   const x=cur&&find(cur);let m=document.getElementById('mkpaper');
   if(!x){if(m)m.remove();return}
@@ -4723,7 +4725,27 @@ ${q.k.map((p,j)=>`<div class="opt rm-pt ${pts[j]?'ok':'no'}" role="button" tabin
 <style id="lang-ui">
 #symbar .st .fm{margin-left:auto;background:var(--acc)!important;color:var(--onacc,#fff)!important;border-color:var(--acc)!important}
 textarea,input[type=text],input:not([type]),.card.q p,.opt span{unicode-bidi:plaintext;text-align:start}
-</style><style id="remark-ui">
+</style><style id="rm-manual">
+#mkpaper .mm-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:12px 0 0;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--acc) 6%,var(--sf));border:1px solid var(--line)}
+#mkpaper .mm-row.chg{border-color:var(--acc)}
+#mkpaper .mm-l{display:flex;flex-direction:column;gap:2px;min-width:90px}#mkpaper .mm-l b{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}#mkpaper .mm-l span{font-size:12px;color:var(--mut)}
+#mkpaper .mm-b{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+#mkpaper .mm-b button{height:46px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:var(--sf);color:var(--ink);font:700 15px 'Plus Jakarta Sans',system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+#mkpaper .mm-b button:active{transform:scale(.96)}#mkpaper .mm-b button small{font-size:12px;opacity:.7;font-weight:600}
+#mkpaper .mm-b button i{font-style:normal;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:14px;background:var(--sf2)}
+#mkpaper .mm-b .mm-ok.on{background:var(--ok);border-color:var(--ok);color:#fff}#mkpaper .mm-b .mm-ok.on i{background:rgba(255,255,255,.25)}
+#mkpaper .mm-b .mm-no.on{background:var(--bad);border-color:var(--bad);color:#fff}#mkpaper .mm-b .mm-no.on i{background:rgba(255,255,255,.25)}
+#mkpaper .mm-b .mm-half{padding:0 14px;min-width:50px;justify-content:center}#mkpaper .mm-b .mm-half.on{border-color:var(--acc)}
+#mkpaper .mm-v{display:flex;align-items:center;gap:4px;margin-left:auto}
+#mkpaper .mm-v .rm-in{display:block!important;width:54px;font-size:20px;font-weight:800;text-align:right}
+@media(max-width:620px){#mkpaper .mm-b{width:100%}#mkpaper .mm-b .mm-ok,#mkpaper .mm-b .mm-no{flex:1;justify-content:center}#mkpaper .mm-v{margin-left:0}}
+</style>
+<style id="rm-fix2">
+#mkpaper .mk-edit{display:block!important;min-height:40px}
+#mkpaper .mk-edit .card{display:block!important;opacity:1!important;visibility:visible!important}
+@media(max-height:760px){#mkpaper .rm-bar{position:static!important}#mkpaper .mkp-panel{margin-bottom:24px}}
+</style>
+<style id="remark-ui">
 @keyframes rmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #mkpaper .mk-edit .card{border-color:color-mix(in srgb,var(--acc) 38%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 12%,transparent),0 18px 40px -28px color-mix(in srgb,var(--acc) 60%,transparent)}
 #mkpaper .rm-strip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:12px 0 4px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--acc) 7%,var(--sf));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line));animation:rmIn .28s ease both;transition:background .2s,border-color .2s}
@@ -6343,8 +6365,8 @@ document.addEventListener('click',async function(ev){
  b.disabled=false;b.textContent=old},true);
 function adminDraw(){
  var st=stats(),nb=function(v,l,i){return '<button class="nav '+(AV.v==v?'on':'')+'" data-ad="nav" data-v="'+v+'">'+ic(i)+l+'</button>'};
- var body='<div class="xp-wrap">'+(AV.v=='teachers'?aTeachers2(st):AV.v=='students'?aStudents2(st):AV.v=='results'?aResults2():AV.v=='sched'?aSched(AV.sf):aHome2(st))+'</div>';
- $('#app').innerHTML='<div class="shell"><aside><button type="button" class="mx" data-a="menu" aria-label="Close menu"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="brand"><img src="'+LOGO+'" alt="ADN Online Tuition by Quo Vadis Youth Hub"><small>Admin portal</small></div>'+nb('home','Overview','res')+nb('teachers','Teachers','users')+nb('students','Students','stu')+nb('results','Results','res')+nb('sched','Schedule','cal')+'<button class="nav" data-adwatch="1">'+ic('eye')+'Watch all</button>'+'<button class="nav" data-a="out">'+ic('out')+'Sign out</button><div class="who"><div class="fc"><span>Teachers</span><b>'+teachers.length+'</b></div><div class="r2">Administrator</div></div></aside><div id="mbk" data-a="menu"></div><div id="mtop"><button data-a="menu" aria-label="Menu">'+ic('menu')+'</button><img class="mlogo" src="'+LOGO+'" alt="ADN Online Tuition by Quo Vadis Youth Hub"></div><main><div class="tt">'+seg()+'</div>'+body+'</main></div>'}
+ var body='<div class="xp-wrap">'+(AV.v=='teachers'?aTeachers2(st):AV.v=='students'?aStudents2(st):AV.v=='results'?aResults2():AV.v=='sched'?aSched(AV.sf):AV.v=='dev'&&sess.dvr?aDev():aHome2(st))+'</div>';
+ $('#app').innerHTML='<div class="shell"><aside><button type="button" class="mx" data-a="menu" aria-label="Close menu"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="brand"><img src="'+LOGO+'" alt="ADN Online Tuition by Quo Vadis Youth Hub"><small>'+(sess.dvr?'Developer portal':'Admin portal')+'</small></div>'+nb('home','Overview','res')+nb('teachers','Teachers','users')+nb('students','Students','stu')+nb('results','Results','res')+nb('sched','Schedule','cal')+(sess.dvr?nb('dev','Developer','shield'):'')+'<button class="nav" data-adwatch="1">'+ic('eye')+'Watch all</button>'+'<button class="nav" data-a="out">'+ic('out')+'Sign out</button><div class="who"><div class="fc"><span>Teachers</span><b>'+teachers.length+'</b></div><div class="r2">'+(sess.dvr?esc(sess.name||'Developer'):'Administrator')+'</div></div></aside><div id="mbk" data-a="menu"></div><div id="mtop"><button data-a="menu" aria-label="Menu">'+ic('menu')+'</button><img class="mlogo" src="'+LOGO+'" alt="ADN Online Tuition by Quo Vadis Youth Hub"></div><main><div class="tt">'+seg()+'</div>'+body+'</main></div>'}
 var _dr=draw;
 draw=function(){if(sess&&sess.role=='a'&&ready)return adminDraw();return _dr.apply(this,arguments)};
 /* ===== teacher link, name checking, portal previews ===== */
@@ -6512,6 +6534,7 @@ document.addEventListener('click',function(e){
  var x=e.target.closest&&e.target.closest('[data-xp]');if(x&&x.dataset.xp=='reg'){regStudent();return}
  var b=e.target.closest&&e.target.closest('[data-ad]');if(!b)return;var a=b.dataset.ad,id=b.dataset.id;
  document.body.classList.remove('menu-open');
+ if(a=='dv'){window.devAct(b);return}
  if(a=='scf'){AV.sf=b.dataset.f;draw();return}
  if(a=='nav'){AV={v:b.dataset.v,arm:null,msg:''};window.scrollTo(0,0);draw()}
  else if(a=='addT')addTeacher();
@@ -7535,6 +7558,99 @@ window.aSched=function(f0){
   +(rows||'<div class="xp-card xp-empty"><b>Nothing here</b><span class="mu">'+(list.length?'No exams match this filter.':'No exams yet.')+'</span></div>')
   +'<h2 style="margin:28px 0 4px;font-size:18px">Weekly timetable</h2><p class="mu" style="margin:0 0 12px">2 Nov to 18 Dec 2026. Today is highlighted.</p>'+tt};
 setInterval(function(){try{if(sess&&sess.role=='a'&&ready&&document.querySelector('.sc-h'))draw()}catch(x){}},30000);
+})();
+</script>
+<script id="adn-v6">(function(){
+/* ===== 1. Manual re-marking panel: tidy on phone and desktop ===== */
+var st=document.createElement('style');st.id='rm-fix';
+st.textContent='#mkpaper .rm-bar{top:8px!important;margin:0 0 18px!important;padding:14px 16px!important;border:1px solid var(--line)!important;border-radius:18px!important;background:var(--sf,var(--bg))!important;box-shadow:0 14px 30px -14px rgba(0,0,0,.45)!important;gap:12px 16px!important;box-sizing:border-box}'
++'#mkpaper .rm-t{gap:3px!important;min-width:0}#mkpaper .rm-t>b{font-size:16px!important}#mkpaper .rm-t span{font-size:14px!important}#mkpaper .rm-t span b{font-size:16px}'
++'#mkpaper .rm-a .sm{height:42px!important;padding:0 18px!important;border-radius:999px!important;font-size:14px!important;font-weight:650!important;white-space:nowrap}'
++'@media(max-width:620px){#mkpaper .mkp-panel{padding:20px 16px!important;border-radius:20px!important}#mkpaper .rm-bar{flex-direction:column!important;align-items:stretch!important;padding:14px!important}#mkpaper .rm-t small{display:none}#mkpaper .rm-a{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}#mkpaper .rm-a .rm-save{grid-column:1/-1;order:-1}#mkpaper .rm-a .sm{width:100%;justify-content:center}}';
+document.head.appendChild(st);
+
+/* ===== 2. Developer accounts: Edgar Woods and Joel Moffat ===== */
+var DEVS=[{n:'Edgar Woods',id:'dev-edgar-woods'},{n:'Joel Moffat',id:'dev-joel-moffat'}];
+var devOf=function(name){var k=nameKey(name);return DEVS.find(function(d){return nameKey(d.n)==k})};
+var ENH=function(m){
+ if(!m||m.dataset.enh)return;m.dataset.enh=1;
+ var pw=m.querySelector('#devpw');if(!pw)return;
+ var h=m.querySelector('h2');if(h)h.textContent='Developer sign in';
+ var p=m.querySelector('p');if(p)p.textContent='Type your name and your own developer password. Edgar Woods and Joel Moffat each have their own, and share the same workspace.';
+ var nm=document.createElement('input');nm.id='devnm';nm.placeholder='Your full name';nm.autocomplete='off';nm.style.marginBottom='10px';pw.parentNode.insertBefore(nm,pw);nm.focus();
+ var er=m.querySelector('#deve');
+ var go=async function(ev){
+  if(!nm.value.trim())return; /* blank name: the older shared password flow runs */
+  ev.preventDefault();ev.stopImmediatePropagation();ev.stopPropagation();
+  var d=devOf(nm.value);if(!d){er.textContent='That name is not a developer account.';return}
+  if(!pw.value){er.textContent='Enter your password.';return}
+  if(!window.__sbOn){er.textContent='Developer accounts need the live database. Check your internet and reload.';return}
+  er.textContent='Checking...';
+  try{var ok=await window.__sbAuth.check('admin',d.id,pw.value);
+   if(!ok){pw.value='';er.textContent=window.__sbLocked?'Too many wrong tries. Wait 10 minutes, then try again.':'Name or password is not correct. If this is your first time, the setup SQL must be run first.';return}
+  }catch(x){er.textContent='Could not sign in. Please try again.';return}
+  m.remove();sess={role:'a',id:d.id,dvr:true,name:d.n};ls.set('hx_sess',sess);isT=false;asStu=false;S={v:'admin'};draw();window.scrollTo(0,0)};
+ m.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('#devgo'))go(ev)},true);
+ m.addEventListener('keydown',function(ev){if(ev.key=='Enter'&&(ev.target===pw||ev.target===nm))go(ev)},true)};
+new MutationObserver(function(){ENH(document.getElementById('devmd'))}).observe(document.body,{childList:true});
+
+/* ===== 3. Developer tab (inside the admin portal) ===== */
+var CS=function(v){return String(v||'').replace(/[<>&"]/g,'')};
+var DV=window.DV={msg:'',err:''};
+var CSSD=document.createElement('style');
+CSSD.textContent='.dv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 20px}.dv-g>div{padding:14px 16px;border-radius:16px;background:var(--sf,#fff);border:1px solid var(--line,rgba(120,130,150,.25))}.dv-g small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut,#6b7686)}.dv-g b{font-size:26px}'
++'.dv-s{margin:26px 0 10px;font-size:18px}.dv-c{border:1px solid var(--line,rgba(120,130,150,.25));border-radius:16px;background:var(--sf,#fff);padding:6px 16px}.dv-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line,rgba(120,130,150,.18));flex-wrap:wrap}.dv-r:first-child{border-top:0}.dv-r .g{flex:1;min-width:180px}.dv-r select,.dv-r input{width:auto!important;flex:1 1 170px;min-width:150px;max-width:100%;height:40px;border-radius:12px;border:1px solid var(--line,rgba(120,130,150,.35));padding:0 12px;background:transparent;color:inherit;font:inherit}'
++'.dv-b{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line,rgba(120,130,150,.35));background:transparent;color:inherit;font:600 13px inherit;font-family:inherit;cursor:pointer}.dv-b.p{background:var(--acc,#357527);color:var(--onacc,#fff);border-color:transparent}.dv-b.d{color:#c0392b}.dv-n{display:inline-block;min-width:26px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;text-align:center}.dv-ok{background:#e3f6e8;color:#1c7a3a}.dv-warn{background:#fff3df;color:#9a6200}'
++'.dv-m{margin:0 0 14px;padding:12px 16px;border-radius:14px;font-size:14px}.dv-m.ok{background:#e3f6e8;color:#1c7a3a}.dv-m.er{background:#fdeaea;color:#a02525}';
+document.head.appendChild(CSSD);
+var clsList=function(){return['Grade 10','Form 3']};
+window.aDev=function(){
+ var now=Date.now(),cl=function(x){try{return clsOf(x)}catch(e){return x.cls||'—'}};
+ var liveN=exams.filter(function(e){var s=+e.start||0,en=+e.end||(s&&e.mins?s+e.mins*6e4:0);return s&&now>=s&&(!en||now<en)&&!e.stopped}).length;
+ var held=results.filter(function(r){return r.hold}).length;
+ var noCls=exams.filter(function(e){return !e.cls&&e.demo!==true}),
+  stNoCls=rawS.filter(function(x){return !x.cls&&x.approval!='declined'}).length,
+  stNoSub=rawS.filter(function(x){return !(x.subjects||[]).length&&x.approval!='declined'}).length,
+  neverIn=rawS.filter(function(x){return x.setPin&&!x.pin}).length,
+  noSch=exams.filter(function(e){return e.open&&!e.start&&e.demo!==true}).length;
+ var att=function(n,l,hint){return '<div class="dv-r"><div class="g"><b>'+l+'</b><div class="mu">'+hint+'</div></div><span class="dv-n '+(n?'dv-warn':'dv-ok')+'">'+n+'</span></div>'};
+ var tile=function(l,v){return '<div><small>'+l+'</small><b>'+v+'</b></div>'};
+ var out='<h1>Developer</h1><p class="sub">Signed in as <b>'+esc(sess.name||'Developer')+'</b>. Same workspace as the other developer, your own password.</p>';
+ if(DV.msg)out+='<div class="dv-m ok" role="status">'+esc(DV.msg)+'</div>';if(DV.err)out+='<div class="dv-m er" role="alert">'+esc(DV.err)+'</div>';
+ out+='<div class="dv-g">'+tile('Teachers',teachers.length)+tile('Students',students.length)+tile('Exams',exams.length)+tile('Results',results.length)+tile('Live exams now',liveN)+tile('Database',window.__sbOn?'<span style="color:#1c7a3a">Live</span>':'<span style="color:#c0392b">Offline</span>')+'</div>';
+ out+='<h2 class="dv-s">Needs attention</h2><div class="dv-c">'
+  +att(noCls.length,'Exams with no class','Set a class so only Grade 10 or Form 3 students see them')
+  +att(stNoCls,'Students with no class','Add Grade 10 or Form 3 to each student')
+  +att(stNoSub,'Students who have not picked subjects','They choose them at first sign-in')
+  +att(neverIn,'Students who have not signed in yet','Their name is still their PIN')
+  +att(held,'Results waiting for marking','Teachers can mark them from the Results page')
+  +att(noSch,'Open exams with no fixed time','Students can start these whenever they like')+'</div>';
+ if(noCls.length)out+='<h2 class="dv-s">Set exam classes</h2><div class="dv-c">'+noCls.map(function(e){return '<div class="dv-r"><div class="g"><b>'+esc(e.title)+'</b><div class="mu">'+esc(e.subject||'')+'</div></div><select data-dvc="'+esc(e.id)+'">'+clsList().map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><button class="dv-b p" data-ad="dv" data-k="setcls" data-id="'+esc(e.id)+'">Save class</button></div>'}).join('')+'</div>';
+ var devs=DEVS.map(function(d){var r=null;try{r=db&&null}catch(x){}return d});
+ out+='<h2 class="dv-s">Accounts</h2><div class="dv-c"><div class="dv-r"><input id="dv-q" type="search" placeholder="Search a teacher or student" style="flex:1;min-width:200px" aria-label="Search accounts"></div><div id="dv-list">'
+  +rawT.map(function(t){return '<div class="dv-r" data-n="'+esc(String(t.name||'').toLowerCase())+'"><div class="g"><b>'+esc(t.name||'Teacher')+'</b><div class="mu">Teacher · '+esc(t.subject||'')+(t.setPin&&!t.pin?' · has not signed in yet':'')+'</div></div><button class="dv-b d" data-ad="dv" data-k="rstT" data-id="'+esc(t.id)+'">Reset PIN</button></div>'}).join('')
+  +rawS.filter(function(x){return x.approval!='declined'}).map(function(s){return '<div class="dv-r" data-n="'+esc(String(s.name||'').toLowerCase())+'"><div class="g"><b>'+esc(s.name||'Student')+'</b><div class="mu">Student · '+esc(cl(s))+(s.adm?' · '+esc(s.adm):'')+(s.setPin&&!s.pin?' · has not signed in yet':'')+'</div></div><button class="dv-b d" data-ad="dv" data-k="rstS" data-id="'+esc(s.id)+'">Reset PIN</button></div>'}).join('')+'</div></div>';
+ out+='<h2 class="dv-s">Your developer password</h2><div class="dv-c"><div class="dv-r"><div class="g"><b>Change my password</b><div class="mu">At least 8 characters. Only you will know it.</div></div><input id="dv-p1" type="password" placeholder="New password" autocomplete="new-password"><input id="dv-p2" type="password" placeholder="Type it again" autocomplete="new-password"><button class="dv-b p" data-ad="dv" data-k="mypin">Save password</button></div></div>';
+ out+='<h2 class="dv-s">Backup</h2><div class="dv-c"><div class="dv-r"><div class="g"><b>Download a full backup</b><div class="mu">Exams, results, students and teachers as one file. PINs are never included.</div></div><button class="dv-b p" data-ad="dv" data-k="backup">Download backup</button></div></div>';
+ var rec=results.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)}).slice(0,12);
+ out+='<h2 class="dv-s">Recent submissions</h2><div class="dv-c">'+(rec.length?rec.map(function(r){var e=exams.find(function(x){return x.id==r.exam});return '<div class="dv-r"><div class="g"><b>'+esc(r.name||'Student')+'</b><div class="mu">'+esc(e?e.title:'Exam')+' · '+esc(cl(r))+'</div></div><div><b>'+r.score+'/'+r.total+'</b>'+(r.pen?'<div class="mu" style="color:#c0392b">−'+r.pen+' cheating</div>':'')+'</div><div class="mu">'+new Date(r.ts||0).toLocaleString('en-KE',{timeZone:'Africa/Nairobi',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'</div></div>'}).join(''):'<div class="dv-r"><span class="mu">No submissions yet.</span></div>')+'</div>';
+ return out};
+document.addEventListener('input',function(ev){if(ev.target&&ev.target.id=='dv-q'){var q=ev.target.value.toLowerCase().trim();document.querySelectorAll('#dv-list [data-n]').forEach(function(r){r.style.display=!q||r.dataset.n.indexOf(q)>=0?'':'none'})}});
+var flash=function(m,e){DV.msg=e?'':m;DV.err=e?m:'';draw();window.scrollTo(0,0)};
+window.devAct=async function(b){
+ var k=b.dataset.k,id=b.dataset.id;
+ try{
+  if(k=='setcls'){var s=document.querySelector('[data-dvc="'+id+'"]');await db.collection('exams').doc(id).update({cls:s?s.value:'Grade 10'});var ex=exams.find(function(x){return x.id==id});if(ex)ex.cls=s.value;return flash('Class saved.')}
+  if(k=='rstS'){var x=rawS.find(function(q){return q.id==id});if(!x||!confirm('Reset the PIN for '+x.name+'? Their name will be their PIN again until they choose a new one.'))return;await db.collection('students').doc(id).update({pin:null,setPin:true});x.pin=null;x.setPin=true;return flash('PIN reset for '+x.name+'.')}
+  if(k=='rstT'){var t=rawT.find(function(q){return q.id==id});if(!t||!confirm('Reset the PIN for '+t.name+'? Their name will be their PIN again until they choose a new one.'))return;await db.collection('teachers').doc(id).update({pin:null,setPin:true,pending:true,claimTok:null});t.pin=null;t.setPin=true;return flash('PIN reset for '+t.name+'.')}
+  if(k=='mypin'){var a=document.getElementById('dv-p1').value,c=document.getElementById('dv-p2').value;
+   if(a.length<8)return flash('Use at least 8 characters.',1);if(a!==c)return flash('The two passwords do not match.',1);
+   if(!window.__sbOn||!window.__sbAuth.token())return flash('Sign in again, then change your password.',1);
+   await window.__sbRpc('app_set_pin',{p_token:window.__sbAuth.token(),p_coll:'admin',p_id:sess.id,p_hash:await hp(a)});return flash('Your password was changed.')}
+  if(k=='backup'){var strip=function(o){var c=Object.assign({},o);delete c.pin;delete c.claimTok;return c};
+   var data={made:new Date().toISOString(),by:sess.name,exams:exams,results:results,students:rawS.map(strip),teachers:rawT.map(strip)};
+   var u=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'})),a2=document.createElement('a');a2.href=u;a2.download='adn-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a2);a2.click();a2.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);return flash('Backup downloaded.')}
+ }catch(e){flash('That did not work. Please try again.',1)}};
 })();
 </script>
 </body></html>
