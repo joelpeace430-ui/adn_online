@@ -1159,7 +1159,7 @@ function stopLive(){if(S.v!='take'&&S.v!='brief')return;try{if(S.sid&&S.e&&!(isT
 function tick(){const t=$('#tm');if(!t||S.v!='take'){clearInterval(tmr);return}const s=Math.max(0,Math.round((S.end-Date.now())/1e3));t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s){clearInterval(tmr);submit(true)}}
 function take(){
   const e=S.e,n=S.ans.filter(ansd).length;
-  return`<div id="bw"><div class="bar"><b>${n}/${e.qs.length}</b><div class="pr"><u style="width:${n/e.qs.length*100}%"></u></div>${S.end?'<b id="tm">…</b>':''}</div><h2 style="margin-bottom:14px">${esc(e.title)}</h2>${e.qs.map((q,i)=>`<div class="card q"><span class="n">Question ${i+1} of ${e.qs.length}</span>${psg(q,i,e)}<p style="white-space:pre-wrap">${esc(q.q)}</p>${window.__mx?__mx.qimgs(q):''}${qbox(q,i)}${window.__mx?__mx.workUI(q,i):''}<button class="g sm rpq" data-a="rpt" data-q="${i}">Problem with this question? Tell Student helper</button></div>`).join('')}<div class="err" id="er"></div><button class="p" style="width:100%;min-height:50px" data-a="submit">Submit answers</button></div>`;
+  return`<div id="bw"><div class="bar"><b>${n}/${e.qs.length}</b><div class="pr"><u style="width:${n/e.qs.length*100}%"></u></div>${S.end?'<b id="tm" translate="no" class="notranslate">…</b>':''}</div><h2 style="margin-bottom:14px">${esc(e.title)}</h2>${e.qs.map((q,i)=>`<div class="card q"><span class="n">Question ${i+1} of ${e.qs.length}</span>${psg(q,i,e)}<p style="white-space:pre-wrap">${esc(q.q)}</p>${window.__mx?__mx.qimgs(q):''}${qbox(q,i)}${window.__mx?__mx.workUI(q,i):''}<button class="g sm rpq" data-a="rpt" data-q="${i}">Problem with this question? Tell Student helper</button></div>`).join('')}<div class="err" id="er"></div><button class="p" style="width:100%;min-height:50px" data-a="submit">Submit answers</button></div>`;
 }
 async function submit(auto){
  const e=S.e,un=S.ans.filter((x,i)=>!ansd(x)&&!(S.att&&S.att[i]&&S.att[i].length)).length;
@@ -2786,14 +2786,15 @@ const st=document.createElement('style');st.textContent=`#tmfloat{position:fixed
 #tmfloat.warn{background:#b7791f}#tmfloat.low{background:#c0392b;animation:tmpulse 1s ease-in-out infinite}
 @keyframes tmpulse{50%{box-shadow:0 0 0 8px rgba(192,57,43,.25),0 10px 30px rgba(10,18,34,.35)}}
 html.tmf #tm{display:none}@media(min-width:901px){#tmfloat{left:auto;right:28px;transform:translateY(-8px)}#tmfloat.on{transform:none}}@media(max-width:900px){#tmfloat{font-size:20px;padding:10px 20px}#tmfloat svg{width:22px;height:22px}#tmfloat small{font-size:13px}}`;document.head.appendChild(st);
-const d=document.createElement('div');d.id='tmfloat';d.setAttribute('role','timer');
+const d=document.createElement('div');d.id='tmfloat';d.setAttribute('role','timer');d.setAttribute('translate','no');d.className='notranslate';
 d.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="tmfv">0:00</span><small>left</small>';document.body.appendChild(d);
 let last='';
 setInterval(()=>{
  const show=typeof S!=='undefined'&&S&&S.v=='take'&&S.end>0&&!document.getElementById('tmset');
  if(!show){if(d.classList.contains('on')){d.classList.remove('on','warn','low');document.documentElement.classList.remove('tmf')}last='';return}
  const sec=Math.max(0,Math.round((S.end-Date.now())/1e3)),t=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
- if(t!==last){document.getElementById('tmfv').textContent=t;last=t}
+ const fv=document.getElementById('tmfv');if(!fv||fv.parentNode!==d||d.querySelectorAll('#tmfv').length!==1){d.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="tmfv"></span><small>left</small>'}
+ const f2=document.getElementById('tmfv');if(f2.childNodes.length!==1||f2.textContent!==t){f2.textContent=t}last=t;
  const br=document.querySelector('.bar');d.style.top=br?Math.max(8,Math.round(br.getBoundingClientRect().bottom)+8)+'px':'12px';document.documentElement.classList.add('tmf');
  d.classList.add('on');d.classList.toggle('warn',sec<=300&&sec>60);d.classList.toggle('low',sec<=60);
 },250);
@@ -4644,7 +4645,7 @@ html[data-theme="dark"] .card.auth .kick{color:#8db6ff;letter-spacing:.14em}
   return`<div class="mu" style="margin:0 0 6px">Student's answer</div><div class="opt" style="white-space:pre-wrap;height:auto">${esc(a)||'No answer'}</div>
 <div class="rm-strip${v!==b?' chg':''}" data-q="${i}"><div class="rm-sl"><b>Mark</b><span class="rm-bd">${v!==b?'AI gave '+fmt(b):'AI mark'}</span></div><div class="rm-st"><input type="number" class="rm-in" data-rmi="${i}" readonly tabindex="-1" min="0" max="${m}" step="0.5" inputmode="decimal" value="${fmt(v)}" aria-label="Mark for question ${i+1}"><span class="rm-of">/ ${m}</span></div><span class="rm-q"><button type="button" data-rmset="${i}:0">0</button><button type="button" data-rmset="${i}:${m}">Full</button><button type="button" data-rmset="${i}:${b}">AI</button></span></div>
 ${q.k.map((p,j)=>`<div class="opt rm-pt ${pts[j]?'ok':'no'}" role="button" tabindex="0" aria-pressed="${pts[j]?'true':'false'}" data-rmp="${i}:${j}" style="height:auto;margin-top:6px"><i>${pts[j]?'\u2713':'\u2717'}</i><span><b>${p.m} mk</b> \u00b7 ${esc(p.x)}</span></div>`).join('')}${(r.x||[]).map(p=>`<div class="opt ok" style="height:auto;margin-top:6px"><i>\u2713</i><span><b>${p.m} mk</b> \u00b7 ${esc(p.p)} <span class="mu">(added by AI, not in the marking scheme)</span></span></div>`).join('')}<div class="note" style="margin-top:8px"><b>Model answer:</b> ${esc(q.mo)}</div>`};
- const bar=x=>`<div class="rm-bar"><div class="rm-t"><b>Re-marking</b><span>New total <b id="rm-tot">${fmt(total())}/${x.total} (${x.total?Math.round(total()/x.total*100):0}%)</b></span><small>Tick each mark point the student earned. The mark adds up by itself.</small></div><div class="rm-a"><button type="button" class="sm" data-rmall>Reset all to AI</button><button type="button" class="sm" data-rmc>Cancel</button><button type="button" class="sm rm-save" data-rms>Save marks</button></div></div>`;
+ const bar=x=>`<div class="rm-bar"><div class="rm-t"><b>Re-marking</b><span>New total <b id="rm-tot">${fmt(total())}/${x.total} (${x.total?Math.round(total()/x.total*100):0}%)</b></span><small>Tap Correct or Wrong on each answer (written answers: tick the mark points). The total adds up by itself.</small></div><div class="rm-a"><button type="button" class="sm" data-rmall>Reset all to AI</button><button type="button" class="sm" data-rmc>Cancel</button><button type="button" class="sm rm-save" data-rms>Save marks</button></div></div>`;
  function leave(){if(ed&&ed.dirty&&!confirm('Discard your re-marking changes?'))return false;ed=null;return true}
  const ofExam=ex=>results.filter(x=>x.exam==ex).sort((a,b)=>b.score-a.score||a.ts-b.ts);
  const find=k=>results.find(r=>resK(r)==k);
@@ -4663,12 +4664,12 @@ ${q.k.map((p,j)=>`<div class="opt rm-pt ${pts[j]?'ok':'no'}" role="button" tabin
   const qs=e.qs.map((q,i)=>{
    const a=(x.ans||[])[i];let inner;
    if(q.k){inner=editing?wedit(q,mm[i],a==null?'':String(a),i):wrev(q,mm[i],a==null?'':String(a))}
-   else{const shown=(typeof a=='number'&&Array.isArray(q.o))?q.o[a]:a;inner=`<div class="mu" style="margin:0 0 6px">Student's answer</div><div class="opt" style="white-space:pre-wrap;height:auto">${esc(shown==null||shown===''||shown<0?'No answer':String(shown))}</div><p style="margin:10px 0 0"><b>${(x.mm||[])[i]==null?'?':x.mm[i]} mark${(x.mm||[])[i]==1?'':'s'}</b></p>${editing?mstrip(q,i):''}`}
+   else{const shown=(typeof a=='number'&&Array.isArray(q.o))?q.o[a]:a;inner=`<div class="mu" style="margin:0 0 6px">Student's answer</div><div class="opt" style="white-space:pre-wrap;height:auto">${esc(shown==null||shown===''||shown<0?'No answer':String(shown))}</div>${editing?'':`<p style="margin:10px 0 0"><b>${(x.mm||[])[i]==null?'?':x.mm[i]} mark${(x.mm||[])[i]==1?'':'s'}</b></p>`}${editing?mstrip(q,i):''}`}
    return`<div class="card" style="margin:0 0 14px;padding:18px"><div class="kick" style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--acc)">Question ${i+1}</div>${psg(q,i,e)}<div style="font-weight:700;margin:4px 0 12px;white-space:pre-wrap">${esc(q.q)}</div>${window.__mx?__mx.qimgs(q):''}${inner}${window.__mx?__mx.workView(x.att&&x.att[i],false,true):''}</div>`}).join('');
   const idx=list.findIndex(r=>resK(r)==resK(x));
   return`<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div style="flex:1;min-width:200px"><div class="mu" style="font-size:12px">${esc(e.title)}</div><h2 style="margin:2px 0 4px;font-size:24px">${esc(x.name)}</h2><div><b id="mk-sc" style="font-size:20px">${editing?fmt(total()):x.score}/${x.total}</b> <span class="mu">· <span id="mk-pc">${editing?(x.total?Math.round(total()/x.total*100):0):pct}</span>%${x.hold?' · provisional':''} · submitted ${new Date(x.ts).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div></div>
    <div style="display:flex;gap:8px;align-items:center"><button type="button" class="sm" data-mkpn="-1" ${idx<=0?'disabled':''}>← Previous</button><span class="mu" style="font-size:12px">${idx+1} / ${list.length}</span><button type="button" class="sm" data-mkpn="1" ${idx>=list.length-1?'disabled':''}>Next →</button><button type="button" class="sm" data-mkpx aria-label="Close">✕</button></div></div>
-   ${editing?bar(x):`<div class="mk-actions"><button type="button" class="sm" data-snd="${esc(resK(x))}">Send to student</button>${isTch()?'<button type="button" class="sm" data-rmk>Re-mark paper</button>':''}<span class="mk-st">${window.__aim?window.__aim.status(e,x):''}</span></div>`}<div class="${editing?'mk-edit':''}">${qs}</div>`}
+   ${editing?bar(x):`<div class="mk-actions"><button type="button" class="sm" data-snd="${esc(resK(x))}">Send to student</button>${isTch()?'<button type="button" class="sm" data-rmk>✎ Mark manually</button>':''}<span class="mk-st">${window.__aim?window.__aim.status(e,x):''}</span></div>`}<div class="${editing?'mk-edit':''}">${qs}</div>`}
  function paint(keepScroll){
   const x=cur&&find(cur);let m=document.getElementById('mkpaper');
   if(!x){if(m)m.remove();return}
@@ -4729,6 +4730,7 @@ ${q.k.map((p,j)=>`<div class="opt rm-pt ${pts[j]?'ok':'no'}" role="button" tabin
 })();
 </script>
 
+<style id="rm-short">@media(max-height:760px){#mkpaper .rm-bar{position:static!important}#mkpaper .mkp-panel{margin-bottom:24px}}</style>
 <style id="remark-ui2">
 #mkpaper .rm2{margin:14px 0 2px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--sf);transition:background .25s,border-color .25s}
 #mkpaper .rm2.ok{background:color-mix(in srgb,#1f9d55 9%,var(--sf));border-color:color-mix(in srgb,#1f9d55 55%,var(--line))}
@@ -6665,10 +6667,11 @@ if(typeof ready!=='undefined'&&ready)draw();
 <script>/* ===== ADN PDF pack: real PDF files (no print window) for a student's report and for the teacher's class results; shares the PDF file to WhatsApp; student "My results" ===== */
 (function(){
 'use strict';
-const JSU='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',ATU='https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js';
+const JSU=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'],ATU=['https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js','https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js','https://unpkg.com/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'];
 const E=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let lp=null;
-const ld=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+u));document.head.appendChild(s)});
+const ld1=u=>new Promise((ok,no)=>{const s=document.createElement('script');let t=setTimeout(()=>{s.remove();no(new Error('Timed out '+u))},12000);s.src=u;s.onload=()=>{clearTimeout(t);ok()};s.onerror=()=>{clearTimeout(t);s.remove();no(new Error('Could not load '+u))};document.head.appendChild(s)});
+const ld=async us=>{let er;for(const u of [].concat(us)){try{await ld1(u);return}catch(e){er=e}}throw er||new Error('Could not load the PDF tool')};
 function lib(){return lp||(lp=(window.jspdf?Promise.resolve():ld(JSU)).then(()=>window.jspdf.jsPDF.API.autoTable?0:ld(ATU)).then(()=>window.jspdf).catch(e=>{lp=null;throw e}))}
 /* the PDF fonts only know Latin letters: turn maths and chemistry symbols into plain text */
 const MAP={'\u2192':'->','\u21cc':'<->','\u2191':'(up)','\u2193':'(down)','\u221a':'sqrt','\u221b':'cbrt','\u03c0':'pi','\u03b8':'theta','\u03b1':'alpha','\u03b2':'beta','\u03bb':'lambda','\u0394':'Delta','\u03a9':'ohm','\u03c1':'rho','\u03c9':'omega','\u03b5':'e','\u2264':'<=','\u2265':'>=','\u2260':'!=','\u2248':'~','\u221e':'inf','\u2211':'sum','\u222b':'int','\u2234':'so','\u2220':'angle','\u25b3':'triangle','\u2713':'+','\u2717':'x','\u00bd':'1/2','\u00bc':'1/4','\u00be':'3/4','\u221d':'prop. to','\u2212':'-','\u2208':'in'};
@@ -6681,7 +6684,21 @@ const pct=x=>x.total?Math.round(x.score/x.total*100):0;
 const find=k=>results.find(r=>r.exam+'_'+r.sid==k);
 const safe=s=>String(s||'file').replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim().slice(0,80);
 const dateL=t=>new Date(t||Date.now()).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
-function save(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},5000)}
+function save(blob,name){
+ const ua=navigator.userAgent||'',weak=/FBAN|FBAV|Instagram|WhatsApp|Line\/|MiuiBrowser.*wv|; wv\)|\bwv\b|iPhone|iPad|iPod/i.test(ua)||!('download' in document.createElement('a'));
+ const u=URL.createObjectURL(blob);
+ const viaTab=()=>{const w=window.open(u,'_blank');if(!w){location.href=u}};
+ if(weak){try{const f=new File([blob],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(()=>viaTab());setTimeout(()=>URL.revokeObjectURL(u),60000);return}}catch(e){}viaTab();setTimeout(()=>URL.revokeObjectURL(u),60000);return}
+ const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},5000)}
+/* last resort when the PDF tool cannot load: a clean print page the learner can save as PDF */
+function printFallback(html,title){
+ try{const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+  const d=f.contentWindow.document;d.open();d.write('<!doctype html><html><head><meta charset="utf-8"><title>'+E(title)+'</title><style>body{font:14px/1.45 system-ui,Arial,sans-serif;color:#18202f;margin:28px}h1{font-size:22px;margin:0 0 2px}h2{font-size:15px;margin:18px 0 6px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cfd6e4;padding:7px 9px;text-align:left;font-size:13px}th{background:#eef3ff}.m{color:#6b778c;font-size:12px}.q{border-top:1px solid #dde3ee;padding:8px 0}</style></head><body>'+html+'</body></html>');d.close();
+  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open('','_blank')}setTimeout(()=>f.remove(),60000)},400);return true}catch(e){return false}}
+function fbOne(x){const d=sdata(x);if(!d)return'';const{e,mm,st}=d,p=pct(x);
+ return'<div class="m">ADN ONLINE TUITION</div><h1>'+E(e.title||'Exam')+'</h1><div class="m">'+E(x.name)+(st&&st.adm?' | Adm '+E(st.adm):'')+' | '+E(e.subject||'')+' | '+E(dateL(x.ts))+'</div><h2>'+x.score+'/'+x.total+' ('+p+'%) | Grade '+(window.__gr?window.__gr.g(p):'')+' | '+E(remark(p))+'</h2>'
+ +e.qs.map((q,i)=>{const a=(x.ans||[])[i],r=mm[i]||{g:0},shown=(typeof a=='number'&&Array.isArray(q.o))?q.o[a]:a;return'<div class="q"><b>Q'+(i+1)+'. '+E(q.q)+'</b><br>Your answer: '+E(shown==null||shown===''?'No answer':String(shown))+'<br><b>'+(r.g==null?0:r.g)+'/'+qMax(q)+'</b></div>'}).join('')}
+function fbAll(me,rs){return'<div class="m">ADN ONLINE TUITION</div><h1>My results</h1><div class="m">'+E(me.name)+' | '+E(dateL())+'</div><table><tr><th>Exam</th><th>Subject</th><th>Score</th><th>%</th><th>Grade</th></tr>'+rs.map(r=>{const e=exams.find(a=>a.id==r.exam)||{};return'<tr><td>'+E(e.title||r.title||'Exam')+'</td><td>'+E(r.subject||e.subject||'')+'</td><td>'+r.score+'/'+r.total+'</td><td>'+pct(r)+'%</td><td>'+(window.__gr?window.__gr.g(pct(r)):'')+'</td></tr>'}).join('')+'</table>'}
 function toast(t){let b=document.getElementById('adn-toast');if(!b){b=document.createElement('div');b.id='adn-toast';document.body.appendChild(b)}b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),4200)}
 const BLUE=[36,85,214],INK=[24,32,47],MUT=[107,119,140],OK=[31,157,98],BAD=[212,74,74];
 
@@ -6714,7 +6731,7 @@ async function buildStudent(x){
  /* score */
  doc.setFillColor(238,243,255);doc.setDrawColor(207,220,255);doc.setLineWidth(.8);doc.roundedRect(M,y,CW,66,10,10,'FD');
  doc.setFont('helvetica','bold');doc.setFontSize(28);doc.setTextColor(27,63,168);doc.text(x.score+'/'+x.total,M+18,y+42);
- doc.setFontSize(17);doc.text(p+'%',M+150,y+30);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor.apply(doc,INK);doc.text(clean(remark(p)),M+150,y+48);
+ doc.setFontSize(17);doc.text(p+'%  |  Grade '+window.__gr.g(p),M+150,y+30);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor.apply(doc,INK);doc.text(clean(remark(p))+(function(){const z=window.__gr.exam(x);return z.of>1?'   |   Position '+window.__gr.ord(z.pos)+' of '+z.of:''})(),M+150,y+48);
  const bx=M+300,bw=CW-300-18;doc.setFillColor(217,227,251);doc.roundedRect(bx,y+29,bw,9,4.5,4.5,'F');if(p>0){doc.setFillColor.apply(doc,BLUE);doc.roundedRect(bx,y+29,Math.max(9,bw*Math.min(100,p)/100),9,4.5,4.5,'F')}
  y+=86;
  txt('Marked paper',{size:14,st:'bold',gap:8});
@@ -6781,10 +6798,10 @@ async function buildMine(me,rs){
  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor.apply(doc,MUT);doc.text(clean(me.name+(me.adm?'  |  Adm '+me.adm:'')),W-M,y+14,{align:'right'});doc.text(dateL(),W-M,y+28,{align:'right'});
  y+=44;doc.setDrawColor.apply(doc,BLUE);doc.setLineWidth(2);doc.line(M,y,W-M,y);y+=16;
  const av=rs.length?Math.round(rs.reduce((s,r)=>s+pct(r),0)/rs.length):0;
- doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor.apply(doc,INK);doc.text('Exams marked: '+rs.length+'     Average: '+av+'%',M,y+10);y+=20;
- doc.autoTable({startY:y,margin:{left:M,right:M,bottom:44},head:[['Exam','Subject','Date','Score','%','Remark']],
-  body:rs.map(r=>{const e=exams.find(a=>a.id==r.exam)||{};return[clean(e.title||r.title||'Exam'),clean(r.subject||e.subject||''),r.ts?new Date(r.ts).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'',r.score+'/'+r.total,pct(r)+'%',clean(remark(pct(r)))]}),
-  styles:{font:'helvetica',fontSize:9.5,cellPadding:5,textColor:INK},headStyles:{fillColor:BLUE,textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[245,248,255]},columnStyles:{3:{halign:'center'},4:{halign:'center',fontStyle:'bold'}},
+ doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor.apply(doc,INK);const OV=window.__gr.overall(me.id);doc.text('Exams marked: '+rs.length+'     Average: '+av+'%     Overall grade: '+window.__gr.g(av)+(OV.pos&&OV.of>1?'     Overall position: '+window.__gr.ord(OV.pos)+' of '+OV.of+(OV.cls?' ('+clean(OV.cls)+')':''):''),M,y+10);y+=20;
+ doc.autoTable({startY:y,margin:{left:M,right:M,bottom:44},head:[['Exam','Subject','Date','Score','%','Grade','Position','Remark']],
+  body:rs.map(r=>{const e=exams.find(a=>a.id==r.exam)||{};return[clean(e.title||r.title||'Exam'),clean(r.subject||e.subject||''),r.ts?new Date(r.ts).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'',r.score+'/'+r.total,pct(r)+'%',window.__gr.g(pct(r)),(function(){const z=window.__gr.exam(r);return z.of>1?window.__gr.ord(z.pos)+' of '+z.of:'-'})(),clean(remark(pct(r)))]}),
+  styles:{font:'helvetica',fontSize:9.5,cellPadding:5,textColor:INK},headStyles:{fillColor:BLUE,textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[245,248,255]},columnStyles:{3:{halign:'center'},4:{halign:'center',fontStyle:'bold'},5:{halign:'center',fontStyle:'bold'},6:{halign:'center'}},
   didParseCell:h=>{if(h.section=='body'&&h.column.index==4){const v=parseInt(h.cell.raw,10);h.cell.styles.textColor=v>=70?OK:v>=40?[183,121,31]:BAD}}});
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor.apply(doc,MUT);doc.text('ADN Online Tuition by Quo Vadis Youth Hub',M,H-24);doc.text('Page '+i+' of '+n,W-M,H-24,{align:'right'})}
  return{blob:doc.output('blob'),name:safe('My results - '+me.name)+'.pdf'}}
@@ -6841,7 +6858,9 @@ try{const _s=sProg;sProg=function(){let h=_s.apply(this,arguments);
 document.addEventListener('click',async ev=>{
  const a=ev.target.closest&&ev.target.closest('[data-adnpdf]');
  if(a){ev.preventDefault();ev.stopPropagation();const k=a.dataset.adnpdf;busy(a,true,'...');
-  try{if(k=='__mine'){const m=mineRes(),pk=await buildMine(m.me,m.rs);save(pk.blob,pk.name)}else{const x=find(k);if(x&&!x.hold)await download(x)}}catch(err){toast('Could not make the PDF. Check your internet and try again.')}
+  try{if(k=='__mine'){const m=mineRes(),pk=await buildMine(m.me,m.rs);save(pk.blob,pk.name)}else{const x=find(k);if(x&&!x.hold)await download(x)}}catch(err){
+   let ok=false;try{if(k=='__mine'){const m=mineRes();ok=printFallback(fbAll(m.me,m.rs),'My results')}else{const x=find(k);ok=x&&printFallback(fbOne(x),(x.name||'')+' result')}}catch(e2){}
+   toast(ok?'The PDF tool could not load, so a print page opened. Choose "Save as PDF" there.':'Could not make the PDF. Check your internet and try again.')}
   busy(a,false);return}
  const b=ev.target.closest&&ev.target.closest('[data-rpx]');
  if(!b)return;ev.preventDefault();ev.stopPropagation();
@@ -7262,19 +7281,21 @@ var tone=function(p){return p>=70?'hi':p>=40?'mid':'lo'};
 var lab=function(p){return p>=80?'Excellent work':p>=65?'Good work':p>=50?'Fair, keep practising':p>=35?'Needs more practice':'Needs a lot of support'};
 function myRes(){var me=cur();if(!me)return{me:null,rs:[]};
  return{me:me,rs:results.filter(function(r){return r.sid==me.id&&exams.some(function(e){return e.id==r.exam})}).sort(function(a,b){return(b.ts||0)-(a.ts||0)})}}
-function myresV(){var m=myRes();if(!m.me)return'<div class="card" style="text-align:center"><p>We could not find your account.</p><button class="p" data-a="out">Sign in again</button></div>';
+function myresV(){try{window.__adnpdf&&window.__adnpdf.lib().catch(function(){})}catch(x){}var m=myRes();if(!m.me)return'<div class="card" style="text-align:center"><p>We could not find your account.</p><button class="p" data-a="out">Sign in again</button></div>';
  var rs=m.rs,done=rs.filter(function(r){return !r.hold}),held=rs.length-done.length,pc=function(r){return r.total?Math.round(r.score/r.total*100):0};
  var avg=done.length?Math.round(done.reduce(function(t,r){return t+pc(r)},0)/done.length):null,best=done.length?Math.max.apply(null,done.map(pc)):null,C=2*Math.PI*34;
  var cards=rs.map(function(r){var e=exams.find(function(x){return x.id==r.exam})||{qs:[]},when=r.ts?new Date(r.ts).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
   if(r.hold)return'<div class="card mr-c mr-wait"><span class="mr-dot" aria-hidden="true"></span><div><b>'+esc(e.title||r.title||'Exam')+'</b><div class="mu">Submitted '+esc(when)+'. Waiting for your teacher to mark it. This page updates by itself.</div></div></div>';
   var p=pc(r),chips=(r.mm&&r.mm.length&&e.qs.length)?'<div class="mr-qs" aria-label="Marks per question">'+e.qs.map(function(q,j){var g=+r.mm[j]||0,mx=qMax(q),c=g>=mx?'full':g>0?'part':'zero';return'<span class="mr-q '+c+'" title="Question '+(j+1)+'"><b>Q'+(j+1)+'</b><em>'+g+'/'+mx+'</em></span>'}).join('')+'</div>':'';
   return'<div class="card mr-c"><div class="mr-top"><div class="mr-ring '+tone(p)+'"><svg viewBox="0 0 80 80" width="84" height="84" aria-hidden="true"><circle cx="40" cy="40" r="34" class="t"/><circle cx="40" cy="40" r="34" class="v" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p/100)).toFixed(1)+'" transform="rotate(-90 40 40)"/></svg><b style="font-size:17px">'+r.score+'/'+r.total+'</b></div>'
-   +'<div class="g"><b>'+esc(e.title||r.title||'Exam')+'</b><div class="mu">'+esc([r.subject||e.subject,when].filter(Boolean).join(' · '))+'</div><div class="mr-sc">'+r.score+' out of '+r.total+' · '+lab(p)+'</div>'+(r.pen?'<div class="mu" style="color:#d64545">Cheating penalty: −'+r.pen+' mark'+(r.pen==1?'':'s')+'</div>':'')+'</div>'
+   +'<div class="g"><b>'+esc(e.title||r.title||'Exam')+'</b><div class="mu">'+esc([r.subject||e.subject,when].filter(Boolean).join(' · '))+'</div><div class="mr-sc">'+r.score+' out of '+r.total+' · '+lab(p)+'</div><div class="mr-gp"><span class="mr-gr g'+window.__gr.g(p).charAt(0)+'" title="Grade">'+window.__gr.g(p)+'</span>'+(function(){var x=window.__gr.exam(r);return x.of>1?'<span class="mr-ps">Position <b>'+window.__gr.ord(x.pos)+'</b> of '+x.of+(x.cls?' in '+esc(x.cls):'')+'</span>':''})()+'</div>'+(r.pen?'<div class="mu" style="color:#d64545">Cheating penalty: −'+r.pen+' mark'+(r.pen==1?'':'s')+'</div>':'')+'</div>'
    +'<button type="button" class="sm" data-adnpdf="'+esc(r.exam+'_'+r.sid)+'">Download PDF</button></div>'+chips+'</div>'}).join('');
  return'<h1>My results <span class="lv">Live</span>'+(m.me.cls?' <span class="pill" style="font-size:12px;vertical-align:middle">'+esc(m.me.cls)+'</span>':'')+'</h1><p class="sub">Your marks show here as soon as they are ready. You can download each result as a PDF.</p>'
-  +'<div class="mr-sum"><div><b>'+(done.length?done.reduce(function(t,r){return t+r.score},0)+'/'+done.reduce(function(t,r){return t+r.total},0):'–')+'</b><small>Total marks</small></div><div><b>'+(done.length?(function(){var b=done.slice().sort(function(a,c){return pc(c)-pc(a)})[0];return b.score+'/'+b.total})():'–')+'</b><small>Best score</small></div><div><b>'+done.length+'</b><small>Marked'+(held?' · '+held+' waiting':'')+'</small></div></div>'
+  +(function(){var o=window.__gr.overall(m.me.id),t=done.reduce(function(a,r){return a+r.score},0),tt=done.reduce(function(a,r){return a+r.total},0);
+   return '<div class="mr-hero"><div class="mr-big g'+(o.grade?o.grade.charAt(0):'x')+'"><b>'+(o.grade||'–')+'</b><small>Overall grade</small></div><div class="mr-sum"><div><b>'+(o.avg==null?'–':o.avg+'%')+'</b><small>Average</small></div><div><b>'+(o.pos?window.__gr.ord(o.pos):'–')+'</b><small>'+(o.of>1?'Position of '+o.of:'Position')+'</small></div><div><b>'+(done.length?t+'/'+tt:'–')+'</b><small>Total marks</small></div><div><b>'+done.length+'</b><small>Marked'+(held?' · '+held+' waiting':'')+'</small></div></div></div>'+(o.cls&&o.of>1?'<p class="mu" style="margin:-4px 0 12px">Position is your rank among '+esc(o.cls)+' learners by average mark. Only you can see your own position.</p>':'')})()
   +(done.length?'<div style="margin:0 0 12px"><button type="button" class="p" data-adnpdf="__mine">Download all my results (PDF)</button></div>':'')
-  +(cards||'<div class="card" style="text-align:center"><p class="mu">No exams submitted yet. After you finish an exam, it will appear here.</p></div>')}
+  +(cards||'<div class="card" style="text-align:center"><p class="mu">No exams submitted yet. After you finish an exam, it will appear here.</p></div>')
+  +(done.length?'<div class="card mr-end"><h2 style="margin:0 0 4px;font-size:18px">Download your results</h2><p class="mu" style="margin:0 0 12px">Save your marks as a PDF to keep or print.</p><div class="mr-dl"><button type="button" class="p" data-adnpdf="__mine">All my results (PDF)</button>'+done.map(function(r){var e=exams.find(function(x){return x.id==r.exam})||{};return'<button type="button" class="sm" data-adnpdf="'+esc(r.exam+'_'+r.sid)+'">'+esc(e.title||r.title||'Exam')+' (PDF)</button>'}).join('')+'</div></div>':'')}
 var _sp=sProg;sProg=function(){if(S.v=='myres')return myresV();return _sp.apply(this,arguments)};
 var _nv=nav;nav=function(){var h=_nv.apply(this,arguments);
  try{if(isT&&!asStu)return h;var b='<button class="nav'+(S.v=='myres'?' on':'')+'" data-sres="1">'+ic('res')+'My results</button>';
@@ -7571,9 +7592,9 @@ window.aSched=function(f0){
   +TT.map(function(d){var cl=d[0]==today?' class="today"':'';return ['Grade 10','Form 3'].map(function(g,i){var a=d[2+i];
    return '<tr'+cl+'>'+(i==0?'<td class="dy" rowspan="2">'+d[0]+'</td>':'')+'<td class="gr">'+g+'</td>'+(i==0?'<td rowspan="2" class="'+(d[1]?'':'sp')+'">'+(d[1]?esc(d[1]):'–')+'</td>':'')+'<td>'+esc(a[0])+'</td><td>'+esc(a[1])+'</td></tr>'}).join('')}).join('')+'</tbody></table></div>';
  return '<h1>Schedule</h1><p class="sub">Every exam from every teacher with its opening and closing time, and the weekly lesson timetable. All times are East Africa Time.</p>'
-  +'<h2 style="margin:6px 0 12px;font-size:18px">Exam schedules</h2><div class="sc-h" role="group" aria-label="Filter exams">'+tabs.map(function(t){return '<button type="button" data-ad="scf" data-f="'+t[0]+'" class="'+(f==t[0]?'on':'')+'">'+t[1]+'<i>'+cnt[t[0]]+'</i></button>'}).join('')+'</div>'
+  +'<h2 style="margin:6px 0 4px;font-size:18px">Weekly timetable</h2><p class="mu" style="margin:0 0 12px">2 Nov to 18 Dec 2026. Today is highlighted.</p>'+tt+'<h2 style="margin:30px 0 12px;font-size:18px">Exam schedules</h2><div class="sc-h" role="group" aria-label="Filter exams">'+tabs.map(function(t){return '<button type="button" data-ad="scf" data-f="'+t[0]+'" class="'+(f==t[0]?'on':'')+'">'+t[1]+'<i>'+cnt[t[0]]+'</i></button>'}).join('')+'</div>'
   +(rows||'<div class="xp-card xp-empty"><b>Nothing here</b><span class="mu">'+(list.length?'No exams match this filter.':'No exams yet.')+'</span></div>')
-  +'<h2 style="margin:28px 0 4px;font-size:18px">Weekly timetable</h2><p class="mu" style="margin:0 0 12px">2 Nov to 18 Dec 2026. Today is highlighted.</p>'+tt};
+  };
 setInterval(function(){try{if(sess&&sess.role=='a'&&ready&&document.querySelector('.sc-h'))draw()}catch(x){}},30000);
 })();
 </script>
@@ -7665,6 +7686,40 @@ window.devAct=async function(b){
    var data={made:new Date().toISOString(),by:sess.name,exams:exams,results:results,students:rawS.map(strip),teachers:rawT.map(strip)};
    var u=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'})),a2=document.createElement('a');a2.href=u;a2.download='adn-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a2);a2.click();a2.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);return flash('Backup downloaded.')}
  }catch(e){flash('That did not work. Please try again.',1)}};
+})();
+</script>
+<script id="adn-v7">/* ===== ADN v7: grades and class positions for learners ===== */
+(function(){
+var SC=[[80,'A'],[75,'A-'],[70,'B+'],[65,'B'],[60,'B-'],[55,'C+'],[50,'C'],[45,'C-'],[40,'D+'],[35,'D'],[30,'D-'],[0,'E']];
+function g(p){p=+p||0;for(var i=0;i<SC.length;i++)if(p>=SC[i][0])return SC[i][1];return'E'}
+function pc(r){return r.total?(+r.score||0)/r.total*100:0}
+function stu(id){return(students||[]).find(function(x){return x.id==id})||(rawS||[]).find(function(x){return x.id==id})||null}
+function cl(id){var s=stu(id);return(s&&s.cls)||''}
+function ord(n){n=+n;var t=n%100,u=n%10;return n+((t>=11&&t<=13)?'th':u==1?'st':u==2?'nd':u==3?'rd':'th')}
+function rankOf(list,v){var n=0;list.forEach(function(x){if(x>v+1e-9)n++});return n+1}
+function exam(r){var c=cl(r.sid),vals=[];
+ (results||[]).forEach(function(z){if(z.exam!=r.exam||z.hold)return;if(c&&cl(z.sid)!==c)return;vals.push(pc(z))});
+ if(!vals.length)return{pos:1,of:1,cls:c};
+ return{pos:rankOf(vals,pc(r)),of:vals.length,cls:c}}
+function avgOf(id){var rs=(results||[]).filter(function(z){return z.sid==id&&!z.hold&&(exams||[]).some(function(e){return e.id==z.exam})});
+ return rs.length?rs.reduce(function(t,z){return t+pc(z)},0)/rs.length:null}
+function overall(id){var c=cl(id),a=avgOf(id);if(a==null)return{avg:null,grade:'',pos:0,of:0,cls:c};
+ var seen={},vals=[];(results||[]).forEach(function(z){if(z.hold||seen[z.sid])return;seen[z.sid]=1;if(c&&cl(z.sid)!==c)return;var v=avgOf(z.sid);if(v!=null)vals.push(v)});
+ return{avg:Math.round(a),grade:g(a),pos:vals.length?rankOf(vals,a):1,of:Math.max(1,vals.length),cls:c}}
+window.__gr={g:g,exam:exam,overall:overall,ord:ord,scale:SC};
+var st=document.createElement('style');st.textContent=`
+.mr-hero{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch;margin:0 0 14px}
+.mr-hero .mr-sum{margin:0;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.mr-big{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:128px;padding:14px 18px;border-radius:18px;color:#fff;background:linear-gradient(160deg,#4a9a37,#2b6a1f)}
+.mr-big b{font:700 46px/1 Fraunces,Georgia,serif}.mr-big small{margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.mr-big.gC{background:linear-gradient(160deg,#d9a21c,#a6740a)}.mr-big.gD,.mr-big.gE{background:linear-gradient(160deg,#d8624f,#a93626)}.mr-big.gx{background:linear-gradient(160deg,#8a96a8,#667084)}
+.mr-gp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.mr-gr{display:inline-grid;place-items:center;min-width:38px;height:28px;padding:0 10px;border-radius:9px;font-weight:800;font-size:14px;color:#fff;background:#2f7d27}
+.mr-gr.gC{background:#b7791f}.mr-gr.gD,.mr-gr.gE{background:#c0392b}
+.mr-ps{font-size:13px;color:var(--mut)}.mr-ps b{color:var(--ink)}
+.mr-end{margin-top:6px}.mr-dl{display:flex;flex-wrap:wrap;gap:8px}.mr-dl .p{height:44px}
+@media(max-width:560px){.mr-hero{grid-template-columns:1fr}.mr-big{flex-direction:row;gap:14px;justify-content:flex-start;min-width:0}.mr-big b{font-size:38px}}
+`;document.head.appendChild(st);
 })();
 </script>
 </body></html>
