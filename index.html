@@ -7650,9 +7650,13 @@ window.aDev=function(){
   noSch=exams.filter(function(e){return e.open&&!e.start&&e.demo!==true}).length;
  var att=function(n,l,hint){return '<div class="dv-r"><div class="g"><b>'+l+'</b><div class="mu">'+hint+'</div></div><span class="dv-n '+(n?'dv-warn':'dv-ok')+'">'+n+'</span></div>'};
  var tile=function(l,v){return '<div><small>'+l+'</small><b>'+v+'</b></div>'};
- var out='<h1>Developer</h1><p class="sub">Signed in as <b>'+'21Savage'+'</b>. Same workspace as the other developer, your own password.</p>';
+ var fn=String(sess.name||'Developer').split(' ')[0],hr=+new Date().toLocaleString('en-GB',{timeZone:'Africa/Nairobi',hour:'numeric',hour12:false}),hi=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',I=window.__dvIc||function(){return''};
+ var dt=function(k,l,v){return '<div class="dvt"><i>'+I(k,20)+'</i><b>'+v+'</b><small>'+l+'</small></div>'},aik=false;try{aik=!!(window.__examKey&&window.__examKey())}catch(x){}
+ var out='<div class="dvh"><div class="dvh-top"><div><small class="k">Developer console</small><h1>'+hi+', '+esc(fn)+'</h1><p>Shared workspace with the other developer, your own password. Everything the school runs on is one screen away.</p></div><div class="dvh-ck"><div class="dvh-clock">--:--:--</div><small>East Africa Time</small></div></div><div class="dvh-chips"><span class="'+(window.__sbOn?'':'bad')+'"><i></i>Database '+(window.__sbOn?'live':'offline')+'</span><span class="'+(aik?'':'bad')+'"><i></i>AI marking '+(aik?'ready':'no key')+'</span><span class="'+(liveN?'':'bad')+'" style="'+(liveN?'':'opacity:.85')+'"><i></i>'+liveN+' exam'+(liveN==1?'':'s')+' live now</span><span><i></i>'+held+' waiting for marking</span></div></div>';
  if(DV.msg)out+='<div class="dv-m ok" role="status">'+esc(DV.msg)+'</div>';if(DV.err)out+='<div class="dv-m er" role="alert">'+esc(DV.err)+'</div>';
- out+='<div class="dv-g">'+tile('Teachers',teachers.length)+tile('Students',students.length)+tile('Exams',exams.length)+tile('Results',results.length)+tile('Live exams now',liveN)+tile('Database',window.__sbOn?'<span style="color:#1c7a3a">Live</span>':'<span style="color:#c0392b">Offline</span>')+'</div>';
+ out+='<div class="dvt-g">'+dt('t','Teachers',teachers.length)+dt('s','Students',students.length)+dt('e','Exams',exams.length)+dt('r','Results',results.length)+dt('l','Live now',liveN)+dt('d','Waiting',held)+'</div>';
+ out+='<div class="dvq"><button type="button" data-ad="nav" data-v="results">'+I('r',18)+'Results</button><button type="button" data-ad="nav" data-v="sched">'+I('e',18)+'Schedule</button><button type="button" data-ad="nav" data-v="students">'+I('s',18)+'Students</button><button type="button" data-ad="nav" data-v="teachers">'+I('t',18)+'Teachers</button><button type="button" data-ad="dv" data-k="backup">'+I('d',18)+'Backup</button><button type="button" onclick="location.reload()">'+I('o',18)+'Reload</button></div>';
+ out+=window.dvSound?window.dvSound():'';
  out+='<h2 class="dv-s">Needs attention</h2><div class="dv-c">'
   +att(noCls.length,'Exams with no class','Set a class so only Grade 10 or Form 3 students see them')
   +att(stNoCls,'Students with no class','Add Grade 10 or Form 3 to each student')
@@ -7719,6 +7723,151 @@ var st=document.createElement('style');st.textContent=`
 .mr-ps{font-size:13px;color:var(--mut)}.mr-ps b{color:var(--ink)}
 .mr-end{margin-top:6px}.mr-dl{display:flex;flex-wrap:wrap;gap:8px}.mr-dl .p{height:44px}
 @media(max-width:560px){.mr-hero{grid-template-columns:1fr}.mr-big{flex-direction:row;gap:14px;justify-content:flex-start;min-width:0}.mr-big b{font-size:38px}}
+`;document.head.appendChild(st);
+})();
+</script>
+<script id="adn-v8">/* ===== ADN v8: cooler Developer console + Sound room (music player) ===== */
+(function(){
+var K='dv_playlist',A=new Audio();A.preload='none';A.volume=.7;window.__dvAudio=A;
+var pl=[],cur=-1,shuf=false,rep=false,msg='';
+try{pl=(JSON.parse(localStorage.getItem(K)||'[]')||[]).filter(function(t){return t&&t.u})}catch(e){}
+var saveL=function(){try{localStorage.setItem(K,JSON.stringify(pl.filter(function(t){return !t.local})))}catch(e){}};
+var E=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var fmt=function(s){if(!isFinite(s)||s<0)return'0:00';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+var inDev=function(){try{return !!(sess&&sess.dvr)}catch(e){return false}};
+var IC={
+ t:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/>',
+ s:'<path d="M3 9l9-5 9 5-9 5-9-5zM7 12v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4"/>',
+ e:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+ r:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+ l:'<circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>',
+ d:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+ p:'<path d="M8 5v14l11-7z"/>',z:'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',
+ n:'<path d="M6 5v14M20 5L9 12l11 7z"/>',v:'<path d="M18 5v14M4 5l11 7L4 19z"/>',
+ h:'<path d="M16 3h5v5M21 3l-6 6M4 20l6-6M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+ o:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
+ m:'<path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+var ic=function(k,w){return'<svg viewBox="0 0 24 24" width="'+(w||20)+'" height="'+(w||20)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>'};
+window.__dvIc=ic;
+
+/* ---------- player ---------- */
+function load(i,play){if(i<0||i>=pl.length)return;cur=i;msg='';A.src=pl[i].u;if(play){var p=A.play();if(p&&p.catch)p.catch(function(){msg='This link could not be played. Use a direct audio link (.mp3, .m4a, .ogg) or add the file from your device.';sync(true)})}sync(true)}
+function step(d){if(!pl.length)return;var n=(shuf&&d>0&&pl.length>1)?(function(){var r;do{r=Math.floor(Math.random()*pl.length)}while(r==cur);return r})():(cur+d+pl.length)%pl.length;load(n,true)}
+A.addEventListener('ended',function(){if(pl.length==1&&rep){A.currentTime=0;A.play();return}if(cur<pl.length-1||rep||shuf)step(1);else sync(true)});
+A.addEventListener('error',function(){if(A.src){msg='This link could not be played. Use a direct audio link (.mp3, .m4a, .ogg) or add the file from your device.';sync(true)}});
+['play','pause','loadedmetadata','timeupdate'].forEach(function(ev){A.addEventListener(ev,function(){sync(ev!='timeupdate')})});
+function sync(full){
+ var playing=!A.paused&&!A.ended,t=pl[cur];
+ var q=function(id){return document.getElementById(id)};
+ var pp=q('mu-pp');if(pp){pp.innerHTML=ic(playing?'z':'p',24);pp.setAttribute('aria-label',playing?'Pause':'Play')}
+ var tt=q('mu-t');if(tt)tt.textContent=t?t.n:'Nothing playing';
+ var sk=q('mu-seek');if(sk&&document.activeElement!==sk){sk.value=A.duration?Math.round(A.currentTime/A.duration*1000):0}
+ var c=q('mu-cur');if(c)c.textContent=fmt(A.currentTime);var d=q('mu-dur');if(d)d.textContent=A.duration?fmt(A.duration):'--:--';
+ var card=q('mu-card');if(card)card.classList.toggle('on',playing);
+ var m=q('mu-msg');if(m){m.textContent=msg;m.style.display=msg?'':'none'}
+ document.querySelectorAll('#mu-list [data-mu="pick"]').forEach(function(b){b.parentNode.classList.toggle('cur',+b.dataset.i===cur)});
+ mini(playing)}
+function mini(playing){
+ var el=document.getElementById('mu-mini'),show=inDev()&&cur>=0&&pl[cur]&&!onDev();
+ if(!show){if(el)el.style.display='none';return}
+ if(!el){el=document.createElement('div');el.id='mu-mini';el.innerHTML='<span class="mu-eq"><i></i><i></i><i></i><i></i></span><b id="mu-mt"></b><button type="button" data-mu="prev" aria-label="Previous">'+ic('n',16)+'</button><button type="button" id="mu-mpp" data-mu="play" aria-label="Play or pause"></button><button type="button" data-mu="next" aria-label="Next">'+ic('v',16)+'</button><button type="button" data-mu="stop" aria-label="Stop and close">'+ic('x',14)+'</button>';document.body.appendChild(el)}
+ el.style.display='';el.classList.toggle('on',playing);document.getElementById('mu-mt').textContent=pl[cur].n;document.getElementById('mu-mpp').innerHTML=ic(playing?'z':'p',18)}
+setInterval(function(){try{mini(!A.paused&&!A.ended)}catch(e){}},1500);
+
+/* ---------- Sound room card ---------- */
+window.dvSound=function(){
+ var playing=!A.paused&&!A.ended,t=pl[cur];
+ var list=pl.length?pl.map(function(x,i){return'<div class="mu-row'+(i===cur?' cur':'')+'"><button type="button" class="mu-pick" data-mu="pick" data-i="'+i+'"><span class="mu-n">'+(i+1)+'</span><b>'+E(x.n)+'</b>'+(x.local?'<em>this session</em>':'')+'</button><button type="button" class="mu-del" data-mu="del" data-i="'+i+'" aria-label="Remove">'+ic('x',15)+'</button></div>'}).join(''):'<div class="mu-empty">No tracks yet. Add a link or a file from your device below.</div>';
+ return'<h2 class="dv-s">Sound room</h2><div class="mu-card'+(playing?' on':'')+'" id="mu-card"><div class="mu-top"><div class="mu-art" aria-hidden="true"><span class="mu-eq"><i></i><i></i><i></i><i></i><i></i></span></div><div class="mu-now"><small>Now playing</small><b id="mu-t">'+E(t?t.n:'Nothing playing')+'</b><div class="mu-time"><span id="mu-cur">0:00</span><input type="range" id="mu-seek" min="0" max="1000" value="0" aria-label="Seek"><span id="mu-dur">--:--</span></div></div></div>'
+ +'<div class="mu-ctl"><button type="button" class="mu-sm'+(shuf?' on':'')+'" data-mu="shuf" title="Shuffle" aria-pressed="'+shuf+'">'+ic('h',18)+'</button><button type="button" data-mu="prev" aria-label="Previous">'+ic('n',22)+'</button><button type="button" id="mu-pp" class="mu-big" data-mu="play" aria-label="Play or pause">'+ic(playing?'z':'p',26)+'</button><button type="button" data-mu="next" aria-label="Next">'+ic('v',22)+'</button><button type="button" class="mu-sm'+(rep?' on':'')+'" data-mu="rep" title="Repeat the playlist" aria-pressed="'+rep+'">'+ic('o',18)+'</button><label class="mu-vol" title="Volume"><span>Vol</span><input type="range" id="mu-vol" min="0" max="100" value="'+Math.round(A.volume*100)+'" aria-label="Volume"></label></div>'
+ +'<div class="mu-msg" id="mu-msg" style="'+(msg?'':'display:none')+'">'+E(msg)+'</div>'
+ +'<div class="mu-list" id="mu-list">'+list+'</div>'
+ +'<div class="mu-add"><input id="mu-name" placeholder="Track name (optional)" autocomplete="off"><input id="mu-url" placeholder="Direct audio link (.mp3, .m4a, .ogg)" inputmode="url" autocomplete="off"><button type="button" class="dv-b p" data-mu="add">Add link</button><label class="dv-b mu-file">Add from device<input type="file" id="mu-file" accept="audio/*" multiple hidden></label></div>'
+ +'<p class="mu-note">The music keeps playing while you move around the portal. Links you add are remembered on this device. Files from your device play until you close the page. YouTube, Spotify and Drive pages do not work, only direct audio links do.</p></div>'};
+
+/* ---------- actions ---------- */
+var onDev=function(){return !!document.querySelector('.dvh')};
+var redraw=function(){try{if(onDev()){var y=scrollY;draw();scrollTo(0,y);sync(true)}else sync(true)}catch(e){}};
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest&&ev.target.closest('[data-mu]');if(!b)return;
+ var a=b.dataset.mu,i=+b.dataset.i;ev.preventDefault();ev.stopPropagation();
+ if(a=='play'){if(cur<0){if(!pl.length){msg='Add a track first.';return redraw()}load(0,true);return redraw()}if(A.paused){var p=A.play();if(p&&p.catch)p.catch(function(){})}else A.pause();return sync(true)}
+ if(a=='next'){step(1);return redraw()}if(a=='prev'){if(A.currentTime>4){A.currentTime=0;return}step(-1);return redraw()}
+ if(a=='shuf'){shuf=!shuf;return redraw()}if(a=='rep'){rep=!rep;return redraw()}
+ if(a=='pick'){load(i,true);return redraw()}
+ if(a=='del'){var wasCur=i===cur;pl.splice(i,1);saveL();if(wasCur){A.pause();A.removeAttribute('src');cur=-1}else if(i<cur)cur--;return redraw()}
+ if(a=='stop'){A.pause();cur=-1;A.removeAttribute('src');return redraw()}
+ if(a=='add'){var u=(document.getElementById('mu-url')||{}).value||'',n=(document.getElementById('mu-name')||{}).value||'';u=u.trim();
+  if(!/^https?:\/\//i.test(u)){msg='Paste a full link that starts with https://';return redraw()}
+  if(/youtube\.com|youtu\.be|spotify\.com|drive\.google|music\.apple|soundcloud\.com/i.test(u)){msg='That site does not give a direct audio file. Use a link that ends in .mp3, .m4a or .ogg, or add the file from your device.';return redraw()}
+  pl.push({n:n.trim()||decodeURIComponent((u.split('?')[0].split('/').pop()||'Track')).replace(/\.[a-z0-9]{2,4}$/i,'')||'Track',u:u});saveL();msg='';if(cur<0)load(pl.length-1,false);return redraw()}
+},true);
+document.addEventListener('change',function(ev){var f=ev.target;if(!f||f.id!='mu-file'||!f.files)return;
+ Array.prototype.forEach.call(f.files,function(file){pl.push({n:file.name.replace(/\.[a-z0-9]{2,4}$/i,''),u:URL.createObjectURL(file),local:true})});
+ msg='';if(cur<0&&pl.length)load(pl.length-1,false);redraw()},true);
+document.addEventListener('input',function(ev){var t=ev.target;if(!t)return;
+ if(t.id=='mu-seek'&&A.duration){A.currentTime=t.value/1000*A.duration}
+ if(t.id=='mu-vol'){A.volume=t.value/100}});
+/* live clock on the console */
+setInterval(function(){var c=document.querySelector('.dvh-clock');if(c)c.textContent=new Date().toLocaleTimeString('en-KE',{timeZone:'Africa/Nairobi',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})},1000);
+
+/* ---------- styles ---------- */
+var st=document.createElement('style');st.textContent=`
+.dvh{position:relative;overflow:hidden;border-radius:26px;padding:28px 28px 24px;margin:0 0 20px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,rgba(150,225,120,.35) 0,rgba(150,225,120,0) 48%),linear-gradient(135deg,#0d2a14 0%,#1b5122 55%,#2c7a28 100%);box-shadow:0 24px 50px -24px rgba(12,40,16,.7)}
+.dvh:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(120deg,transparent 20%,#000 90%);-webkit-mask-image:linear-gradient(120deg,transparent 20%,#000 90%);pointer-events:none}
+.dvh>*{position:relative}
+.dvh small.k{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#b9f0a6}
+.dvh small.k:before{content:"";width:8px;height:8px;border-radius:50%;background:#7dff6a;box-shadow:0 0 0 4px rgba(125,255,106,.25)}
+html:not([data-theme="dark"]) #app .dvh h1,html:not([data-theme="dark"]) main .dvh h1,.dvh h1,#app .dvh h1,main .dvh h1{background-clip:border-box!important;-webkit-background-clip:border-box!important;-webkit-text-fill-color:#fff!important;margin:8px 0 6px;font-size:clamp(28px,4.2vw,40px);color:#fff!important;background:transparent!important;background-image:none!important;padding:0!important;border:0!important;box-shadow:none!important;text-shadow:none;display:block;-webkit-text-fill-color:#fff}.dvh p{margin:0;color:rgba(255,255,255,.78);max-width:560px;font-size:14.5px}
+.dvh-top{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.dvh-clock{font:700 30px/1 'Plus Jakarta Sans',ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}.dvh-ck small{display:block;text-align:right;font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-top:4px}
+.dvh-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.dvh-chips span{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+.dvh-chips span i{width:8px;height:8px;border-radius:50%;background:#7dff6a}.dvh-chips span.bad i{background:#ff7d6a}
+.dvt-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 20px}
+.dvt{position:relative;padding:16px;border-radius:20px;background:var(--sf,#fff);border:1px solid var(--line,rgba(120,130,150,.25));display:flex;flex-direction:column;gap:2px;transition:transform .2s,box-shadow .2s}
+.dvt:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(20,60,24,.5)}
+.dvt i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;margin-bottom:10px;color:#fff;background:linear-gradient(135deg,#4a9a37,#2b6a1f)}
+.dvt:nth-child(2) i{background:linear-gradient(135deg,#3b82d8,#2455a6)}.dvt:nth-child(3) i{background:linear-gradient(135deg,#8a5be0,#5a37a8)}.dvt:nth-child(4) i{background:linear-gradient(135deg,#e39a2a,#b3680c)}.dvt:nth-child(5) i{background:linear-gradient(135deg,#e0564a,#a8302a)}.dvt:nth-child(6) i{background:linear-gradient(135deg,#1fa3a3,#0f6f73)}
+.dvt b{font:700 28px/1.1 Fraunces,Georgia,serif}.dvt small{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut,#6b7686)}
+.dvq{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}.dvq button{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:14px;border:1px solid var(--line,rgba(120,130,150,.3));background:var(--sf,#fff);color:inherit;font:700 14px inherit;font-family:inherit;cursor:pointer;transition:transform .15s,border-color .2s,background .2s}
+.dvq button:hover{border-color:var(--acc,#357527);transform:translateY(-1px)}.dvq button svg{color:var(--acc,#357527)}
+.mu-card{position:relative;overflow:hidden;border-radius:26px;padding:22px;color:#eaf7e4;background:radial-gradient(90% 120% at 0 0,rgba(110,200,255,.16) 0,rgba(110,200,255,0) 50%),linear-gradient(150deg,#101a2e 0%,#16213c 55%,#1c2f2a 100%);box-shadow:0 24px 50px -26px rgba(10,20,40,.8)}
+.mu-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.mu-art{width:92px;height:92px;border-radius:22px;display:grid;place-items:center;background:conic-gradient(from 200deg,#4a9a37,#2fb7c9,#8a5be0,#e39a2a,#4a9a37);box-shadow:0 12px 26px -10px rgba(47,183,201,.55)}
+.mu-card.on .mu-art{animation:muspin 8s linear infinite}@keyframes muspin{to{transform:rotate(360deg)}}
+.mu-eq{display:inline-flex;align-items:flex-end;gap:3px;height:26px}.mu-eq i{width:4px;height:6px;border-radius:2px;background:#fff;opacity:.9}
+.mu-card.on .mu-eq i,#mu-mini.on .mu-eq i{animation:mueq .9s ease-in-out infinite}.mu-eq i:nth-child(2){animation-delay:-.2s!important}.mu-eq i:nth-child(3){animation-delay:-.5s!important}.mu-eq i:nth-child(4){animation-delay:-.7s!important}.mu-eq i:nth-child(5){animation-delay:-.35s!important}
+@keyframes mueq{0%,100%{height:5px}50%{height:24px}}
+.mu-now{flex:1;min-width:220px}.mu-now small{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8fd3ff}.mu-now b{display:block;font:650 22px/1.2 Fraunces,Georgia,serif;margin:4px 0 10px;overflow-wrap:anywhere}
+.mu-time{display:flex;align-items:center;gap:10px;font-size:12px;font-variant-numeric:tabular-nums;color:#a9b8d4}.mu-time input{flex:1;min-width:0}
+.mu-card input[type=range]{-webkit-appearance:none!important;appearance:none!important;height:5px!important;min-height:0!important;width:auto;border-radius:99px!important;background:rgba(255,255,255,.22)!important;outline:none;padding:0!important;border:0!important;box-shadow:none!important;margin:0}
+.mu-card input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer}.mu-card input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:#fff;cursor:pointer}
+.mu-ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.mu-ctl button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;transition:transform .15s,background .2s}.mu-ctl button:hover{background:rgba(255,255,255,.2)}.mu-ctl button:active{transform:scale(.93)}
+.mu-ctl .mu-big{width:60px;height:60px;background:linear-gradient(135deg,#5fd04a,#2e9a2a);box-shadow:0 10px 24px -8px rgba(95,208,74,.7)}.mu-ctl .mu-sm{width:38px;height:38px;color:#a9b8d4}.mu-ctl .mu-sm.on{color:#7dff6a;background:rgba(125,255,106,.15)}
+.mu-vol{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#a9b8d4}.mu-vol input{width:110px}
+.mu-msg{margin:8px 0;padding:10px 14px;border-radius:12px;font-size:13px;background:rgba(255,120,100,.16);color:#ffc2b8}
+.mu-list{margin:14px 0 4px;max-height:240px;overflow:auto;border-radius:16px;background:rgba(255,255,255,.05)}
+.mu-row{display:flex;align-items:center;border-top:1px solid rgba(255,255,255,.07)}.mu-row:first-child{border-top:0}.mu-row.cur{background:rgba(125,255,106,.1)}
+.mu-pick{flex:1;display:flex;align-items:center;gap:12px;padding:11px 14px;background:transparent;border:0;color:#eaf7e4;text-align:left;cursor:pointer;font:inherit;min-width:0}.mu-pick b{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mu-pick em{font-style:normal;font-size:10.5px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.12);color:#a9b8d4}
+.mu-n{width:22px;text-align:center;font-size:12px;color:#a9b8d4}.mu-row.cur .mu-n{color:#7dff6a}
+.mu-del{width:40px;height:40px;background:transparent;border:0;color:#a9b8d4;cursor:pointer}.mu-del:hover{color:#ff9f90}.mu-empty{padding:18px;font-size:13.5px;color:#a9b8d4;text-align:center}
+.mu-add{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.mu-add input[type=text],.mu-add input:not([type]){flex:1 1 160px;min-width:140px;height:42px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font:inherit}.mu-add input::placeholder{color:#8493b0}
+.mu-add .dv-b{border-color:rgba(255,255,255,.25);color:#fff;background:rgba(255,255,255,.08);display:inline-flex;align-items:center}.mu-add .dv-b.p{background:linear-gradient(135deg,#5fd04a,#2e9a2a);border-color:transparent}.mu-file{cursor:pointer}
+.mu-note{margin:12px 0 0;font-size:12px;color:#8493b0;line-height:1.5}
+@media(min-width:901px){#mu-mini{left:272px!important}}
+#mu-mini{position:fixed;left:16px;bottom:16px;z-index:9500;display:flex;align-items:center;gap:6px;max-width:min(380px,calc(100vw - 32px));padding:8px 10px 8px 14px;border-radius:999px;background:#101a2e;color:#eaf7e4;box-shadow:0 14px 34px -10px rgba(10,20,40,.7)}
+#mu-mini b{font-size:13px;font-weight:650;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 6px 0 2px}#mu-mini button{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+#mu-mini .mu-eq{height:18px}#mu-mini .mu-eq i{width:3px;background:#7dff6a}
+#app .mu-ctl button{background:rgba(255,255,255,.12)!important;color:#fff!important;border:0!important;box-shadow:none!important;width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important;min-width:0!important}
+#app .mu-ctl button.mu-big{width:60px!important;height:60px!important;background:linear-gradient(135deg,#5fd04a,#2e9a2a)!important;box-shadow:0 10px 24px -8px rgba(95,208,74,.7)!important}
+#app .mu-ctl button.mu-sm{width:38px!important;height:38px!important;color:#a9b8d4!important}#app .mu-ctl button.mu-sm.on{color:#7dff6a!important;background:rgba(125,255,106,.16)!important}
+#app .mu-pick,#app .mu-del{background:transparent!important;color:#eaf7e4!important;border:0!important;box-shadow:none!important;height:auto;border-radius:0!important}#app .mu-del{width:40px;height:40px;color:#a9b8d4!important}
+#app .mu-add input{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;height:42px!important}
+#app .mu-add .dv-b,#app .mu-add label.dv-b{height:42px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;display:inline-flex;align-items:center}#app .mu-add .dv-b.p{background:linear-gradient(135deg,#5fd04a,#2e9a2a)!important;border-color:transparent!important}
+#mu-mini button{background:rgba(255,255,255,.12)!important;color:#fff!important;border:0!important;width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;min-width:0!important}
+@media(max-width:620px){.dvh{padding:22px 18px}.dvh-clock{font-size:24px}.mu-vol{margin-left:0;width:100%}.mu-vol input{flex:1}#mu-mini{left:8px;bottom:78px}}
 `;document.head.appendChild(st);
 })();
 </script>
