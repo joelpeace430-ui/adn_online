@@ -6407,6 +6407,7 @@ function popup(title,msg,btn){
 function closePop(){var o=document.getElementById('xp-pop');if(o)o.remove();var j=document.getElementById('jn')||document.getElementById('tj-n');if(j){try{j.focus();j.select()}catch(x){}}}
 document.addEventListener('click',function(e){var p=e.target.closest&&e.target.closest('[data-pop]');if(p||e.target.id=='xp-pop')closePop()});
 document.addEventListener('keydown',function(e){if(e.key=='Escape'&&document.getElementById('xp-pop'))closePop()});
+window.popup=popup;window.closePop=closePop;
 
 /* teacher sign-in page opened from the one shared link */
 function tjoinV(){
