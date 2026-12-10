@@ -4730,6 +4730,10 @@ ${q.k.map((p,j)=>`<div class="opt rm-pt ${pts[j]?'ok':'no'}" role="button" tabin
 })();
 </script>
 
+<style id="sv-cls">
+.sv-cf{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.sv-cf button{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font:700 13.5px inherit;font-family:inherit;cursor:pointer}.sv-cf button i{font-style:normal;font-size:12px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent)}.sv-cf button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc,#fff)}.sv-cf button.on i{background:rgba(255,255,255,.22)}
+.ov-who .sv-cls,.sv-cls{display:inline-block!important;width:auto!important;margin:0 0 0 8px!important;padding:1px 9px!important;border-radius:99px;font-size:11px!important;font-weight:800;letter-spacing:.03em;background:color-mix(in srgb,var(--acc) 12%,transparent)!important;color:var(--acc)!important;vertical-align:1px}
+</style>
 <style id="rm-short">@media(max-height:760px){#mkpaper .rm-bar{position:static!important}#mkpaper .mkp-panel{margin-bottom:24px}}</style>
 <style id="remark-ui2">
 #mkpaper .rm2{margin:14px 0 2px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--sf);transition:background .25s,border-color .25s}
@@ -6338,6 +6342,9 @@ function aHome2(st){
   +'<div class="ov-top">'+tiles+'</div><div class="ov-cols">'+tp+side+'</div></div>'}
 function aStudents2(st){
  var rows=students.slice().sort(function(a,b){return String(a.name).localeCompare(b.name)});
+ var allRows=rows,cset=[];allRows.forEach(function(s){var c=s.cls||'';if(c&&cset.indexOf(c)<0)cset.push(c)});cset.sort(function(x,y){var r=function(c){return /^Grade/i.test(c)?0:1};return r(x)-r(y)||x.localeCompare(y,undefined,{numeric:true})});
+ var cf=window.__stcls||'';if(cf&&cset.indexOf(cf)<0)cf=window.__stcls='';
+ if(cf)rows=rows.filter(function(s){return (s.cls||'')==cf});
  var f=AV.f||'all',q=(AV.q||'').toLowerCase();
  var cat=function(v,n){return n==0||v==null?'none':v<50?'low':v<70?'mid':'hi'};
  var info=rows.map(function(s){var rs=st.byS[s.id]||[],v=avgOf(rs);return{s:s,rs:rs,v:v,c:cat(v,rs.length)}});
@@ -6349,13 +6356,14 @@ function aStudents2(st){
  var list=shown.map(function(x){var s=x.s,rs=x.rs,o=AV.open==s.id,key=(s.name+' '+s.adm).toLowerCase(),hide=q&&key.indexOf(q)<0;
   var subj=(s.subjects||[]).join(', ')||'No subject';
   return '<div class="sv-r'+(o?' open':'')+'" data-q="'+esc(key)+'" data-ad="tog" data-id="'+esc(s.id)+'"'+(hide?' style="display:none"':'')+'><div class="sv-row">'+av(s.name)
-   +'<div class="ov-who"><b>'+esc(s.name)+'</b><span>'+esc(s.adm)+'<span class="ov-sm"> · '+esc(subj)+'</span></span></div>'
+   +'<div class="ov-who"><b>'+esc(s.name)+'</b><span>'+esc(s.adm)+(s.cls?'<span class="sv-cls">'+esc(s.cls)+'</span>':'')+'<span class="ov-sm"> · '+esc(subj)+'</span></span></div>'
    +'<div class="ov-who sv-sub"><b>'+esc(subj)+'</b><span>Teacher: '+esc(tName(s))+'</span></div>'
    +'<span class="ov-n sv-ex">'+rs.length+'</span><div class="ov-m">'+meter(x.v)+'</div>'
    +(x.v==null?'<span class="xp-chip ov-nc">No data</span>':chip(x.v))+chev+'</div>'
    +(o?'<div class="sv-det"><div class="sv-act"><button type="button" data-ad="vs" data-id="'+esc(s.id)+'">View student portal</button><button type="button" data-ad="rstS" data-id="'+esc(s.id)+'">Reset PIN</button></div>'+(rs.length?rs.map(function(r){var e=st.ex[r.exam],pv=r.total?r.score/r.total*100:null;return '<div class="sv-dr"><span>'+esc(e?e.title:(r.title||'Exam'))+'</span><b>'+r.score+'/'+r.total+'</b>'+chip(pv)+'</div>'}).join(''):'<p class="ov-empty">No exams taken yet.</p>')+'</div>':'')+'</div>'}).join('');
  return '<div class="ov sv"><div class="ov-head"><div><h1>Students</h1><p class="sub">Every student and how they are performing. Tap a student to see their results.</p></div></div>'
   +'<div class="sv-tool"><label class="sv-s">'+srch+'<input id="xs-q" type="search" value="'+esc(AV.q||'')+'" placeholder="Search by name or admission number" autocomplete="off"></label>'
+  +(cset.length>1?'<div class="sv-cf" role="group" aria-label="Filter by class"><button type="button" data-stc="" class="'+(!cf?'on':'')+'">All classes<i>'+allRows.length+'</i></button>'+cset.map(function(c){return '<button type="button" data-stc="'+esc(c)+'" class="'+(cf==c?'on':'')+'">'+esc(c)+'<i>'+allRows.filter(function(x){return x.cls==c}).length+'</i></button>'}).join('')+'</div>':'')
   +'<div class="sv-fs" role="group" aria-label="Filter students">'+tabs.map(function(t){return '<button type="button" class="sv-f'+(f==t[0]?' on':'')+'" data-ad="sf" data-f="'+t[0]+'" aria-pressed="'+(f==t[0])+'">'+t[1]+'<i>'+cnt[t[0]]+'</i></button>'}).join('')+'</div></div>'
   +(rows.length?'<section class="ov-card sv-card"><div class="sv-th"><span></span><span>Student</span><span class="sv-sub">Subject and teacher</span><span class="ov-n">Exams</span><span>Average</span><span></span><span></span></div>'+(shown.length?list:'<p class="ov-empty">No students in this group.</p>')+'</section>'
    :'<section class="ov-card"><p class="ov-empty">No students yet. Teachers register them from their Students page.</p></section>')+'</div>'}
@@ -6698,7 +6706,7 @@ function printFallback(html,title){
 function fbOne(x){const d=sdata(x);if(!d)return'';const{e,mm,st}=d,p=pct(x);
  return'<div class="m">ADN ONLINE TUITION</div><h1>'+E(e.title||'Exam')+'</h1><div class="m">'+E(x.name)+(st&&st.adm?' | Adm '+E(st.adm):'')+' | '+E(e.subject||'')+' | '+E(dateL(x.ts))+'</div><h2>'+x.score+'/'+x.total+' ('+p+'%) | Grade '+(window.__gr?window.__gr.g(p):'')+' | '+E(remark(p))+'</h2>'
  +e.qs.map((q,i)=>{const a=(x.ans||[])[i],r=mm[i]||{g:0},shown=(typeof a=='number'&&Array.isArray(q.o))?q.o[a]:a;return'<div class="q"><b>Q'+(i+1)+'. '+E(q.q)+'</b><br>Your answer: '+E(shown==null||shown===''?'No answer':String(shown))+'<br><b>'+(r.g==null?0:r.g)+'/'+qMax(q)+'</b></div>'}).join('')}
-function fbAll(me,rs){return'<div class="m">ADN ONLINE TUITION</div><h1>My results</h1><div class="m">'+E(me.name)+' | '+E(dateL())+'</div><table><tr><th>Exam</th><th>Subject</th><th>Score</th><th>%</th><th>Grade</th></tr>'+rs.map(r=>{const e=exams.find(a=>a.id==r.exam)||{};return'<tr><td>'+E(e.title||r.title||'Exam')+'</td><td>'+E(r.subject||e.subject||'')+'</td><td>'+r.score+'/'+r.total+'</td><td>'+pct(r)+'%</td><td>'+(window.__gr?window.__gr.g(pct(r)):'')+'</td></tr>'}).join('')+'</table>'}
+function fbAll(me,rs){return'<div class="m">ADN ONLINE TUITION</div><h1>My results</h1><div class="m">'+E(me.name)+' | '+E(dateL())+'</div><table><tr><th>Exam</th><th>Subject</th><th>Score</th><th>%</th><th>Grade</th></tr>'+rs.map(r=>{const e=exams.find(a=>a.id==r.exam)||{};return'<tr><td>'+E(e.title||r.title||'Exam')+'</td><td>'+E(r.subject||e.subject||'')+'</td><td>'+r.score+'/'+r.total+'</td><td>'+pct(r)+'%</td><td>'+(window.__gr?window.__gr.g(pct(r)):'')+'</td></tr>'}).join('')+'</table>'+(function(){try{const bs=window.__gr.bySubject(me.id);return bs.length?'<h2>All my subjects</h2><table><tr><th>Subject</th><th>Exams</th><th>Marks</th><th>%</th><th>Grade</th></tr>'+bs.map(r=>'<tr><td>'+E(r.s)+'</td><td>'+r.n+'</td><td>'+r.sc+'/'+r.t+'</td><td>'+r.p+'%</td><td>'+r.g+'</td></tr>').join('')+'</table>':''}catch(e){return''}})()}
 function toast(t){let b=document.getElementById('adn-toast');if(!b){b=document.createElement('div');b.id='adn-toast';document.body.appendChild(b)}b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),4200)}
 const BLUE=[36,85,214],INK=[24,32,47],MUT=[107,119,140],OK=[31,157,98],BAD=[212,74,74];
 
@@ -6803,6 +6811,12 @@ async function buildMine(me,rs){
   body:rs.map(r=>{const e=exams.find(a=>a.id==r.exam)||{};return[clean(e.title||r.title||'Exam'),clean(r.subject||e.subject||''),r.ts?new Date(r.ts).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'',r.score+'/'+r.total,pct(r)+'%',window.__gr.g(pct(r)),(function(){const z=window.__gr.exam(r);return z.of>1?window.__gr.ord(z.pos)+' of '+z.of:'-'})(),clean(remark(pct(r)))]}),
   styles:{font:'helvetica',fontSize:9.5,cellPadding:5,textColor:INK},headStyles:{fillColor:BLUE,textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[245,248,255]},columnStyles:{3:{halign:'center'},4:{halign:'center',fontStyle:'bold'},5:{halign:'center',fontStyle:'bold'},6:{halign:'center'}},
   didParseCell:h=>{if(h.section=='body'&&h.column.index==4){const v=parseInt(h.cell.raw,10);h.cell.styles.textColor=v>=70?OK:v>=40?[183,121,31]:BAD}}});
+ try{const bs=window.__gr.bySubject(me.id);if(bs.length){const T=bs.reduce((a,r)=>({sc:a.sc+r.sc,t:a.t+r.t,n:a.n+r.n}),{sc:0,t:0,n:0}),tp=T.t?Math.round(T.sc/T.t*100):0;
+  let y2=doc.lastAutoTable.finalY+24;if(y2>H-160){doc.addPage();y2=M}
+  doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor.apply(doc,INK);doc.text('All my subjects',M,y2);
+  doc.autoTable({startY:y2+8,margin:{left:M,right:M,bottom:44},head:[['Subject','Exams','Marks','%','Grade']],
+   body:bs.map(r=>[clean(r.s),r.n,r.sc+'/'+r.t,r.p+'%',r.g]),foot:[['All subjects',T.n,T.sc+'/'+T.t,tp+'%',window.__gr.g(tp)]],
+   styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:INK},headStyles:{fillColor:BLUE,textColor:255,fontStyle:'bold'},footStyles:{fillColor:[232,238,252],textColor:INK,fontStyle:'bold'},alternateRowStyles:{fillColor:[245,248,255]},columnStyles:{1:{halign:'center'},2:{halign:'center'},3:{halign:'center'},4:{halign:'center',fontStyle:'bold'}}})}}catch(e){}
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor.apply(doc,MUT);doc.text('ADN Online Tuition by Quo Vadis Youth Hub',M,H-24);doc.text('Page '+i+' of '+n,W-M,H-24,{align:'right'})}
  return{blob:doc.output('blob'),name:safe('My results - '+me.name)+'.pdf'}}
 
@@ -6918,7 +6932,7 @@ window.__adnpdf={download,arm,buildStudent,buildClass,lib,creds:buildCreds};
  const SUBJ=['English','Kiswahili','Mathematics','Biology','Physics','Chemistry','History','CSL','CRE','Business Studies','Computer Studies','Geography'];
  const G11=['Sydney Irungu','Mercy Mwendwa','Adana Jane','Mahsud Abdi','Raycee Wanja','Fasiho Dube','Elizabeth Kamau','Edel Quinn','Tiffan Nyakio','Abdilatif Hassan','Waititu Peninah','Rose Nelius','Hellen Jane','Rose Juliet','Yahya Mohamed','Melissa Kareu','Waweru Anastacia','Lewis Kithinji','Esther Wairimu'];
  const F4=['Joakim Wahome','Zipporah Kendo','Ianna Wakio','Graciah-Love','Lance Kihumba','Gift Kirathe','Eunice Ngigi','Cynricia Wanjiru','David Njoroge','Collins Mwaura','Ibrahim Barro','Abdiaziz Alio','Antony Micheal','Crystalbelle Amani','Michael Mutunga','Daniel Mathenge','Lea Wanjiru','Jade Njure','Clinton Otieno','Brizz Ngatia','Mexyl Macharia','Nicoleta Muthoni','Jovlyne Mariose','Victor Murigi','Tasha Wanja','Jacob Cech','Edith Marion','Maurice Waithaka'];
- const CLS=[['Grade 11',G11],['Form 4',F4]];
+ const CLS=[['Grade 10',G11],['Form 3',F4]];
  const css=document.createElement('style');css.textContent=`
 #adn-imp{margin:0 0 16px}#adn-imp h2{margin:0 0 4px}#adn-imp .ai-r{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #adn-imp .ai-r span{padding:7px 12px;border-radius:999px;background:rgba(53,117,39,.1);color:var(--acc,#357527);font:700 13px inherit}
@@ -6942,12 +6956,12 @@ window.__adnpdf={download,arm,buildStudent,buildClass,lib,creds:buildCreds};
   return{tNew,tUp,sNew,sUp,sAll,noPin}}
  function cardHTML(){const c=counts(),todo=c.tNew+c.tUp+c.sNew+c.sUp;
   const lab=[c.tNew&&c.tNew+' teacher'+(c.tNew==1?'':'s'),c.sNew&&c.sNew+' learner'+(c.sNew==1?'':'s'),(c.tUp+c.sUp)&&'update '+(c.tUp+c.sUp)+' sign-in'+(c.tUp+c.sUp==1?'':'s')].filter(Boolean);
-  return `<div class="xp-card" id="adn-imp"><h2>ADN Online Tuition school list</h2><p class="mu" style="margin:0">${TEACHERS.length} teachers for ${SUBJ.length} subjects, and the ${G11.length+F4.length} learners in Grade 11 and Form 4. Everyone is added already approved. They sign in with their name (any order). The first time, their name is their PIN, then they create their own. Learners choose their own subjects inside their portal.</p>
+  return `<div class="xp-card" id="adn-imp"><h2>ADN Online Tuition school list</h2><p class="mu" style="margin:0">${TEACHERS.length} teachers for ${SUBJ.length} subjects, and the ${G11.length+F4.length} learners in Grade 10 and Form 3. Everyone is added already approved. They sign in with their name (any order). The first time, their name is their PIN, then they create their own. Learners choose their own subjects inside their portal.</p>
   <div class="ai-r"><span>${TEACHERS.length-c.tNew}/${TEACHERS.length} teachers added</span><span>${c.sAll-c.sNew}/${c.sAll} learners added</span>${c.noPin?`<span style="background:rgba(192,57,43,.1);color:#c0392b">${c.noPin} not yet on their own PIN</span>`:''}</div>
   ${prog?`<div class="ai-p"><i style="width:${prog.pct}%"></i></div><div class="mu">${E(prog.txt)}</div>`
    :!todo?'<div class="mu">Everyone on the list is already in the system.</div>'
    :`<button type="button" class="p" data-adnimp="run">${E(lab[0].charAt(0).toUpperCase()+lab[0].slice(1)+(lab.length>1?' and '+lab.slice(1).join(' and '):''))}</button>`}</div>`}
- function inject(){try{if(!sess||sess.role!='a')return;const h=document.querySelector('.xp-wrap .xp-head h1,.xp-wrap .ov-head h1');if(!h||!/^(Teachers|Students)$/i.test(h.textContent.trim()))return;
+ function inject(){try{return;if(!sess||sess.role!='a')return;const h=document.querySelector('.xp-wrap .xp-head h1,.xp-wrap .ov-head h1');if(!h||!/^(Teachers|Students)$/i.test(h.textContent.trim()))return;
   const o=document.getElementById('adn-imp');if(o){o.outerHTML=cardHTML();return}
   const hd=h.closest('.xp-head,.ov-head');if(hd)hd.insertAdjacentHTML('afterend',cardHTML())}catch(e){}}
  function setProg(n,t,txt){prog={pct:Math.round(n/t*100),txt};const c=document.getElementById('adn-imp');if(c)c.outerHTML=cardHTML()}
@@ -7293,6 +7307,10 @@ function myresV(){try{window.__adnpdf&&window.__adnpdf.lib().catch(function(){})
  return'<h1>My results <span class="lv">Live</span>'+(m.me.cls?' <span class="pill" style="font-size:12px;vertical-align:middle">'+esc(m.me.cls)+'</span>':'')+'</h1><p class="sub">Your marks show here as soon as they are ready. You can download each result as a PDF.</p>'
   +(function(){var o=window.__gr.overall(m.me.id),t=done.reduce(function(a,r){return a+r.score},0),tt=done.reduce(function(a,r){return a+r.total},0);
    return '<div class="mr-hero"><div class="mr-big g'+(o.grade?o.grade.charAt(0):'x')+'"><b>'+(o.grade||'–')+'</b><small>Overall grade</small></div><div class="mr-sum"><div><b>'+(o.avg==null?'–':o.avg+'%')+'</b><small>Average</small></div><div><b>'+(o.pos?window.__gr.ord(o.pos):'–')+'</b><small>'+(o.of>1?'Position of '+o.of:'Position')+'</small></div><div><b>'+(done.length?t+'/'+tt:'–')+'</b><small>Total marks</small></div><div><b>'+done.length+'</b><small>Marked'+(held?' · '+held+' waiting':'')+'</small></div></div></div>'+(o.cls&&o.of>1?'<p class="mu" style="margin:-4px 0 12px">Position is your rank among '+esc(o.cls)+' learners by average mark. Only you can see your own position.</p>':'')})()
+  +(done.length?(function(){var bs=window.__gr.bySubject(m.me.id),T=bs.reduce(function(a,r){return{sc:a.sc+r.sc,t:a.t+r.t,n:a.n+r.n}},{sc:0,t:0,n:0}),tp=T.t?Math.round(T.sc/T.t*100):0;
+   return '<div class="card mr-sub"><h2 style="margin:0 0 4px;font-size:18px">All my subjects</h2><p class="mu" style="margin:0 0 10px">Your total marks in every subject you have done.</p><div class="mr-sw"><table class="mr-st"><thead><tr><th>Subject</th><th>Exams</th><th>Marks</th><th>%</th><th>Grade</th></tr></thead><tbody>'
+    +bs.map(function(r){return '<tr><td><b>'+esc(r.s)+'</b></td><td>'+r.n+'</td><td>'+r.sc+'/'+r.t+'</td><td>'+r.p+'%</td><td><span class="mr-gr g'+r.g.charAt(0)+'">'+r.g+'</span></td></tr>'}).join('')
+    +'</tbody><tfoot><tr><td><b>All subjects</b></td><td>'+T.n+'</td><td><b>'+T.sc+'/'+T.t+'</b></td><td><b>'+tp+'%</b></td><td><span class="mr-gr g'+window.__gr.g(tp).charAt(0)+'">'+window.__gr.g(tp)+'</span></td></tr></tfoot></table></div></div>'})():'')
   +(done.length?'<div style="margin:0 0 12px"><button type="button" class="p" data-adnpdf="__mine">Download all my results (PDF)</button></div>':'')
   +(cards||'<div class="card" style="text-align:center"><p class="mu">No exams submitted yet. After you finish an exam, it will appear here.</p></div>')
   +(done.length?'<div class="card mr-end"><h2 style="margin:0 0 4px;font-size:18px">Download your results</h2><p class="mu" style="margin:0 0 12px">Save your marks as a PDF to keep or print.</p><div class="mr-dl"><button type="button" class="p" data-adnpdf="__mine">All my results (PDF)</button>'+done.map(function(r){var e=exams.find(function(x){return x.id==r.exam})||{};return'<button type="button" class="sm" data-adnpdf="'+esc(r.exam+'_'+r.sid)+'">'+esc(e.title||r.title||'Exam')+' (PDF)</button>'}).join('')+'</div></div>':'')}
@@ -7710,7 +7728,9 @@ function avgOf(id){var rs=(results||[]).filter(function(z){return z.sid==id&&!z.
 function overall(id){var c=cl(id),a=avgOf(id);if(a==null)return{avg:null,grade:'',pos:0,of:0,cls:c};
  var seen={},vals=[];(results||[]).forEach(function(z){if(z.hold||seen[z.sid])return;seen[z.sid]=1;if(c&&cl(z.sid)!==c)return;var v=avgOf(z.sid);if(v!=null)vals.push(v)});
  return{avg:Math.round(a),grade:g(a),pos:vals.length?rankOf(vals,a):1,of:Math.max(1,vals.length),cls:c}}
-window.__gr={g:g,exam:exam,overall:overall,ord:ord,scale:SC};
+function bySubject(id){var m={},order=[];(results||[]).forEach(function(z){if(z.sid!=id||z.hold)return;var e=(exams||[]).find(function(x){return x.id==z.exam});if(!e)return;var k=z.subject||e.subject||'Other';if(!m[k]){m[k]={s:k,n:0,sc:0,t:0};order.push(k)}m[k].n++;m[k].sc+=(+z.score||0);m[k].t+=(+z.total||0)});
+ return order.sort().map(function(k){var r=m[k];r.p=r.t?Math.round(r.sc/r.t*100):0;r.g=g(r.p);return r})}
+window.__gr={g:g,exam:exam,overall:overall,ord:ord,scale:SC,bySubject:bySubject};
 var st=document.createElement('style');st.textContent=`
 .mr-hero{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch;margin:0 0 14px}
 .mr-hero .mr-sum{margin:0;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
@@ -7721,6 +7741,7 @@ var st=document.createElement('style');st.textContent=`
 .mr-gr{display:inline-grid;place-items:center;min-width:38px;height:28px;padding:0 10px;border-radius:9px;font-weight:800;font-size:14px;color:#fff;background:#2f7d27}
 .mr-gr.gC{background:#b7791f}.mr-gr.gD,.mr-gr.gE{background:#c0392b}
 .mr-ps{font-size:13px;color:var(--mut)}.mr-ps b{color:var(--ink)}
+.mr-sub{margin:0 0 14px}.mr-sw{overflow-x:auto}.mr-st{width:100%;border-collapse:collapse;font-size:14px;min-width:420px;display:table!important}.mr-st thead,.mr-st tbody,.mr-st tfoot{display:table-row-group!important}.mr-st thead{display:table-header-group!important}.mr-st tfoot{display:table-footer-group!important}.mr-st tr{display:table-row!important}.mr-st th,.mr-st td{display:table-cell!important;padding:10px 12px;text-align:left;border-top:1px solid var(--line)}.mr-st th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);border-top:0}.mr-st tfoot td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
 .mr-end{margin-top:6px}.mr-dl{display:flex;flex-wrap:wrap;gap:8px}.mr-dl .p{height:44px}
 @media(max-width:560px){.mr-hero{grid-template-columns:1fr}.mr-big{flex-direction:row;gap:14px;justify-content:flex-start;min-width:0}.mr-big b{font-size:38px}}
 `;document.head.appendChild(st);
@@ -7871,4 +7892,5 @@ html:not([data-theme="dark"]) #app .dvh h1,html:not([data-theme="dark"]) main .d
 `;document.head.appendChild(st);
 })();
 </script>
+<script id="adn-v9">document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-stc]');if(!b)return;ev.preventDefault();ev.stopPropagation();window.__stcls=b.dataset.stc||'';try{var y=scrollY;draw();scrollTo(0,y)}catch(e){}},true);</script>
 </body></html>
