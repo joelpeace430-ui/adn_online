@@ -3536,7 +3536,7 @@ document.head.appendChild(st);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* students never see held results (except that their own exam is marked "submitted") */
 window.__hideHeld=function(v){let me=null;try{me=isT?null:cur()}catch(x){}return (isT||(sess&&sess.role=='a'))?v:v.filter(r=>!r.hold||(me&&r.sid==me.id))};
-setInterval(()=>{if(window.__rawRes&&!isT){try{results=__hideHeld(__rawRes)}catch(x){}}},1500);
+setInterval(()=>{if(!window.__rawRes)return;try{const n=__hideHeld(__rawRes);if(!isT){results=n;return}if(n.length!==results.length){results=n;if(ready&&['home','res','results','exams','studs','mk'].includes(S.v))draw()}}catch(x){}},1500);
 window.heldV=function(){return`<div class="card big"><span class="mu">${esc(S.name)}</span><div class="sc" style="font-size:40px">Submitted ✓</div><p style="margin:10px 0 0">Your answers are safely with your teacher. Your teacher marks each paper and releases the results. Keep this page open and it will update by itself.</p></div><button class="p" style="width:100%;margin-bottom:10px" data-a="etab" data-id="hist">See my exam history</button><button style="width:100%" data-a="home">See my progress</button>`};
 /* student page: when the class is released, switch from "Submitted" to the score */
 setInterval(()=>{
